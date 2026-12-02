@@ -2,23 +2,36 @@
 
 A third-person exploration game set outside **Ad-Nostra**, East Africa, in the summer of **2124 AD**, the summer before *Nostravector*. You play **General Croxian Mascar** of Terra Imperia, whose garrison is camped outside the harbour town for the season.
 
-Play it in the browser: open `index.html` through any local web server (the page fetches its models, so opening the file directly won't load them):
+Play it in the browser: double-click `index.html`, or serve the folder with any web server (it works on GitHub Pages too). It needs an internet connection the first time to fetch three.js.
 
 ```sh
-python3 -m http.server 8000
-# then visit http://localhost:8000
+python3 -m http.server 8000   # optional; then visit http://localhost:8000
 ```
+
+Over a web server the page fetches `models/*.glb`. When it's opened straight from the folder (where browsers block those requests) it loads the same models from `models.js` instead, so keep `models.js` next to `index.html`.
 
 ## Controls
 
 | Action | Keyboard / mouse | Touch |
 |---|---|---|
-| Move | W A S D | left joystick |
-| Look | mouse (click to lock), wheel to zoom | drag on the right |
-| Run | Shift | RUN |
+| Move | W A S D | touch anywhere on the left third: a joystick appears under your thumb |
+| Look | mouse (click to lock), wheel to zoom | drag on the right, pinch to zoom |
+| Run | Shift | push the joystick to its rim, or toggle RUN |
 | Jump | Space | JUMP |
-| Scan wildlife / talk | E (T also talks) | SCAN |
-| Journal | J | LOG |
+| Scan wildlife / talk | E (T also talks) | SCAN / TALK button, or tap the prompt |
+| Journal | J | book icon (top right) |
+
+The game switches between touch and mouse controls automatically. On phones it asks for fullscreen when you press Begin, and works held either way (sideways gives the widest view).
+
+## Graphics
+
+The journal has a **Low / Medium / High** switch. Phones and tablets start on Medium, computers on High. If the frame rate drops, the game first lowers its resolution, then steps down one quality level and tells you.
+
+- **High**: bloom, sky-lit reflections, 4× MSAA, 2048 px shadows, full grass field
+- **Medium**: bloom and reflections, lighter grass, 1536 px shadows
+- **Low**: no post-processing or reflections, short grass radius, 1024 px shadows
+
+The world look: a sky shader with drifting clouds, a sun disc and moon. The sky is baked into an environment map for reflections, water ripples, terrain grain with rocky slopes, and a dense grass field that wraps around the camera and parts as you walk through it. Dust motes drift by day and fireflies come out at night. Characters are merged into a few meshes per moving part when they load (about 800 draw calls fewer).
 
 ## The cast
 
@@ -44,7 +57,12 @@ python3 -m http.server 8000
 | Path | What it is |
 |---|---|
 | `index.html` | the whole game (Three.js 0.160 from jsDelivr) |
-| `*-model.txt` | the four character models, base64-encoded, as the page loads them |
-| `models/*.glb` | the same models as ordinary `.glb` files |
+| `models/*.glb` | the four character models |
+| `models.js` | the same four models, base64-encoded, for when the page is opened without a server |
+| `*-model.txt` | older base64 copies; no longer used, safe to delete |
 
-The Orion, Malia and HFOS soldier models come from [Nostravector Remastered](https://github.com/YCPDZN/nostravector-remastered). To refresh one after editing its `.glb`, run `base64 -w0 models/orion.glb > orion-model.txt` (and the same for the others).
+The Orion, Malia and HFOS soldier models come from [Nostravector Remastered](https://github.com/YCPDZN/nostravector-remastered). After editing a `.glb`, rebuild `models.js`:
+
+```sh
+python3 -c "import base64;m={'croxian':'croxian_unhelmeted','orion':'orion','malia':'malia','hfos':'hfos_soldier'};open('models.js','w').write('window.CROXIAN_MODELS={'+','.join(f'\"{k}\":\"'+base64.b64encode(open(f'models/{v}.glb','rb').read()).decode()+'\"' for k,v in m.items())+'};\n')"
+```
