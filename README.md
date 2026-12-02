@@ -20,12 +20,21 @@ Over a web server the page fetches `models/*.glb`. When it's opened straight fro
 | Jump | Space | JUMP |
 | Scan wildlife / talk | E (T also talks) | SCAN / TALK button, or tap the prompt |
 | Journal | J | book icon (top right) |
+| Pause menu | Esc or P (or the MENU button) | pause icon (top right) |
 
 The game switches between touch and mouse controls automatically. On phones it asks for fullscreen when you press Begin, and works held either way (sideways gives the widest view).
 
+## Pause menu, saving and loading
+
+Esc, P or the MENU button pauses the game. Switching tabs, locking your phone or letting go of the mouse lock also pauses it (without saving). From the pause menu you can resume, save, load, open the journal, change graphics, turn sound on or off, toggle fullscreen, or quit to the title screen.
+
+The game **never saves on its own**. Progress is kept only when you save to one of the **three slots** from the pause menu. Each slot shows where you were, your echoes and species, the in-game time and when it was saved. Saving over a used slot or deleting one asks you to press again to confirm.
+
+The pause menu tells you when you have unsaved progress. Quitting to the title with unsaved progress asks for a second press, and closing or reloading the tab makes the browser ask first. On the title screen, **Begin** always starts a new game and **Load game** opens your slots. If an autosave from an earlier version is still in the browser, it appears in Load as **Old autosave** (load or delete it); nothing new is ever written there. Saves live in the browser's local storage, so they belong to that browser on that device.
+
 ## Graphics
 
-The journal has a **Low / Medium / High** switch. Phones and tablets start on Medium, computers on High. If the frame rate drops, the game first lowers its resolution, then steps down one quality level and tells you.
+The pause menu has a **Low / Medium / High** switch. Phones and tablets start on Medium, computers on High. If the frame rate drops, the game first lowers its resolution, then steps down one quality level and tells you.
 
 - **High**: bloom, sky-lit reflections, 4× MSAA, 2048 px shadows, full grass field
 - **Medium**: bloom and reflections, lighter grass, 1536 px shadows

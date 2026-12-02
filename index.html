@@ -150,9 +150,52 @@ body.touch #talk .opts i{display:none}
 #journal li button{background:none;border:0;padding:0;text-align:left;color:var(--bone);text-decoration:underline;text-decoration-color:rgba(95,227,232,.5);text-underline-offset:3px}
 #journal li.no{color:var(--bone-3)}
 #journal li i{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--bone-3);min-width:2.5em}
-#gfxrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 16px;font-family:var(--f-mono);font-size:11px;color:var(--bone-3);letter-spacing:.12em;text-transform:uppercase}
-#gfxrow button{background:transparent;border:1px solid var(--line);padding:7px 12px;min-height:34px;border-radius:3px;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em}
-#gfxrow button.on{border-color:var(--visor);color:var(--visor);background:var(--visor-d)}
+/* ---------- pause + save/load menus ---------- */
+.overlay{position:fixed;inset:0;z-index:25;display:flex;overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(var(--sat) + 16px) calc(var(--sar) + 16px) calc(var(--sab) + 16px) calc(var(--sal) + 16px);
+  background:radial-gradient(ellipse at center,rgba(18,12,8,.5),rgba(8,5,3,.86));backdrop-filter:blur(7px) saturate(.8);-webkit-backdrop-filter:blur(7px) saturate(.8);animation:fadein .2s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.menu{position:relative;width:min(480px,100%);margin:auto;background:linear-gradient(180deg,rgba(26,18,12,.96),rgba(14,10,7,.97));border:1px solid var(--line);border-radius:4px;
+  padding:24px 22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:pop .3s cubic-bezier(.2,.8,.2,1) both}
+.menu::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,var(--ochre),rgba(232,169,78,0))}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.menu .meta{font-family:var(--f-mono);font-size:11px;color:var(--ochre);letter-spacing:.18em;text-transform:uppercase}
+.menu h2{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:.12em;text-transform:uppercase;margin:8px 0 6px}
+.pstat{font-family:var(--f-mono);font-size:11.5px;line-height:1.7;color:var(--bone-2);letter-spacing:.04em}
+.pstat b{color:var(--bone);font-weight:600}
+.mlist{display:grid;gap:8px;margin:16px 0 6px}
+.mi{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(243,233,214,.04);border:1px solid var(--line);border-radius:3px;
+  padding:12px 16px;min-height:50px;transition:border-color .15s,background .15s}
+.mi b{font-family:var(--f-display);font-weight:400;font-size:12.5px;letter-spacing:.13em;text-transform:uppercase}
+.mi>span{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;color:var(--bone-3);text-align:right}
+.mi:hover,.mi:focus-visible{border-color:var(--visor);background:var(--visor-d);outline:none}
+.mi:hover b,.mi:focus-visible b{color:var(--visor)}
+.mi.primary{border-color:rgba(232,169,78,.55);background:rgba(232,169,78,.08)} .mi.primary b{color:var(--ochre)}
+.mi.danger:hover,.mi.danger:focus-visible{border-color:var(--rust);background:rgba(224,98,58,.1)} .mi.danger:hover b,.mi.danger:focus-visible b{color:var(--rust)}
+.mi[disabled]{opacity:.45;cursor:default} .mi[disabled]:hover{border-color:var(--line);background:rgba(243,233,214,.04)} .mi[disabled]:hover b{color:inherit}
+.msep{height:1px;background:var(--line);margin:6px 0}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 2px;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-3)}
+.seg{display:flex;gap:4px}
+.seg button{background:transparent;border:1px solid var(--line);padding:7px 12px;min-height:36px;min-width:52px;border-radius:3px;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em}
+.seg button.on{border-color:var(--visor);color:var(--visor);background:var(--visor-d)}
+.slotrow{display:flex;gap:8px;align-items:stretch}
+.slot{flex-direction:column;align-items:stretch;gap:5px;flex:1;min-width:0}
+.slot .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.slot .top span{font-family:var(--f-mono);font-size:10.5px;color:var(--bone-3)}
+.slot .line{font-size:13px;line-height:1.45;color:var(--bone-2);white-space:normal}
+.slot.empty .line{color:var(--bone-3);font-style:italic}
+.mi.danger.confirm{border-color:var(--rust);background:rgba(224,98,58,.14)} .mi.danger.confirm b{color:var(--rust)}
+.slot.confirm{border-color:var(--ochre);background:rgba(232,169,78,.1)} .slot.confirm b{color:var(--ochre)}
+.del{background:rgba(243,233,214,.03);border:1px solid var(--line);border-radius:3px;min-width:52px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;color:var(--bone-3);padding:0 8px}
+.del:hover,.del:focus-visible{border-color:var(--rust);color:var(--rust);outline:none}
+.del.confirm{border-color:var(--rust);color:var(--rust);background:rgba(224,98,58,.12)}
+.menu .row{margin-top:14px}
+.menu .hint{font-family:var(--f-mono);font-size:11px;color:var(--bone-3);margin-left:auto}
+body.touch .menu .hint,body.touch .mi>span.k{display:none}
+@media (max-height:500px){.menu{padding:16px 18px 14px}.menu h2{font-size:20px;margin:4px 0}.mlist{gap:6px;margin:10px 0 4px}.mi{min-height:42px;padding:9px 14px}
+  .pstat{display:flex;flex-wrap:wrap;gap:0 16px}
+  .msep{margin:3px 0}.mrow{padding:2px}
+  #pause .mlist{grid-template-columns:1fr 1fr}#pause .mlist .wide{grid-column:1/-1}.menu{width:min(640px,100%)}}
 
 /* ---------- touch ---------- */
 #touch{position:fixed;inset:0;z-index:11;pointer-events:none}
@@ -258,10 +301,10 @@ body.touch .ib{min-width:42px;min-height:42px;justify-content:center;padding:8px
     </div>
     <div class="row">
       <button class="btn" id="start" disabled>Loading…</button>
-      <button class="btn ghost" id="reset" hidden>New game</button>
+      <button class="btn ghost" id="loadBtn" hidden>Load game</button>
       <div id="loadbox"><span id="load">Building the savanna…</span><div id="loadbar"><i></i></div></div>
     </div>
-    <div class="keys mouseonly"><kbd>W A S D</kbd> move · <kbd>Mouse</kbd> look (click to lock) · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · <kbd>E</kbd> scan / talk · <kbd>J</kbd> journal · <kbd>Wheel</kbd> zoom</div>
+    <div class="keys mouseonly"><kbd>W A S D</kbd> move · <kbd>Mouse</kbd> look (click to lock) · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · <kbd>E</kbd> scan / talk · <kbd>J</kbd> journal · <kbd>Esc</kbd> menu · <kbd>Wheel</kbd> zoom</div>
     <div class="keys touchonly">Left thumb: move (push to the edge to run) · Right thumb: look · Pinch: zoom · Turn your phone sideways for the widest view</div>
   </div>
 </section>
@@ -277,8 +320,8 @@ body.touch .ib{min-width:42px;min-height:42px;justify-content:center;padding:8px
     <canvas id="compass" width="920" height="72"></canvas>
   </div>
   <div id="hudbtns">
+    <button class="ib" id="bPause" aria-label="Pause menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6v12M15 6v12"/></svg><span class="lbl">MENU</span></button>
     <button class="ib" id="bJournal" aria-label="Journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span class="lbl">JOURNAL</span></button>
-    <button class="ib" id="bSound" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="lbl" id="bSoundL">SOUND ON</span></button>
     <button class="ib" id="bFull" aria-label="Fullscreen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <div id="toasts" aria-live="polite"></div>
@@ -317,8 +360,37 @@ body.touch .ib{min-width:42px;min-height:42px;justify-content:center;padding:8px
     <div><h3>Echoes recovered</h3><ul id="jLogs"></ul></div>
     <div><h3>Wildlife scanned</h3><ul id="jSpecies"></ul></div>
   </div>
-  <div id="gfxrow">Graphics <button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button></div>
   <div class="row"><button class="btn" id="jClose">Close</button><span class="hint">J / Esc</span></div>
+</div>
+
+<div class="overlay" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="menu">
+    <div class="meta">Terra Imperia · field menu</div>
+    <h2 id="pTitle">Paused</h2>
+    <div class="pstat" id="pStat"></div>
+    <div class="mlist">
+      <button class="mi primary wide" id="mResume"><b>Resume</b><span class="k">Esc</span></button>
+      <button class="mi" id="mSave"><b>Save game</b><span id="mSaveL">3 slots</span></button>
+      <button class="mi" id="mLoad"><b>Load game</b><span></span></button>
+      <button class="mi wide" id="mJournal"><b>Journal</b><span class="k">J</span></button>
+    </div>
+    <div class="msep"></div>
+    <div class="mrow">Graphics <div class="seg gfxbtns"><button data-q="low">Low</button><button data-q="medium">Med</button><button data-q="high">High</button></div></div>
+    <div class="mrow">Sound <div class="seg"><button id="mSoundOn" class="on">On</button><button id="mSoundOff">Off</button></div></div>
+    <div class="mrow" id="mFullRow" hidden>Fullscreen <div class="seg"><button id="mFull">Toggle</button></div></div>
+    <div class="msep"></div>
+    <div class="mlist"><button class="mi danger wide" id="mQuit"><b>Quit to title</b><span id="mQuitL"></span></button></div>
+  </div>
+</div>
+
+<div class="overlay" id="slots" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="menu">
+    <div class="meta" id="sMeta">Save game</div>
+    <h2 id="sTitle">Choose a slot</h2>
+    <div class="pstat" id="sNote"></div>
+    <div class="mlist" id="sList"></div>
+    <div class="row"><button class="btn ghost" id="sBack">Back</button><span class="hint">Esc</span></div>
+  </div>
 </div>
 
 <script type="importmap">
@@ -989,14 +1061,22 @@ const P={x:SPAWN.x,z:SPAWN.z,y:0,vy:0,yaw:Math.PI,spd:0,ground:true,push:{x:0,z:
 let camYaw=Math.PI*.15,camPitch=.28,camDist=7,camShake=0;
 const keys={};let running=false,paused=true,started=false,gameTime=16+40/60;
 const save={logs:[],species:[],seen:[]};
-function loadSave(){try{const s=JSON.parse(localStorage.getItem('croxian-save-v3')||'null');if(s){Object.assign(save,s);if(s.p){P.x=s.p.x;P.z=s.p.z;}if(s.t)gameTime=s.t;}}catch(e){}}
-function writeSave(){try{localStorage.setItem('croxian-save-v3',JSON.stringify({...save,p:{x:P.x,z:P.z},t:gameTime}));}catch(e){}}
-loadSave();
+// The game never saves on its own: progress is kept only in Slots 1–3, when you choose to save.
+// Index 0 is the autosave older versions wrote; it is offered in Load (and can be deleted) only if one is still there.
+const SLOT_KEYS=['croxian-save-v3','croxian-slot-1','croxian-slot-2','croxian-slot-3'],SLOT_NAMES=['Old autosave','Slot 1','Slot 2','Slot 3'];
+const SAVE_FLAGS=['talkedOrion','orionWarm','talkedMalia'];
+function snapshot(){return {v:2,logs:[...save.logs],species:[...save.species],seen:[...save.seen],...Object.fromEntries(SAVE_FLAGS.map(k=>[k,!!save[k]])),
+ p:{x:+P.x.toFixed(2),z:+P.z.toFixed(2)},yaw:+P.yaw.toFixed(3),t:gameTime,place:lastPlace||'Terra Imperia Encampment',savedAt:Date.now()};}
+function readSlot(i){try{const s=JSON.parse(localStorage.getItem(SLOT_KEYS[i])||'null');return s&&Array.isArray(s.logs)?s:null;}catch(e){return null;}}
+function writeSlot(i){try{localStorage.setItem(SLOT_KEYS[i],JSON.stringify(snapshot()));return true;}catch(e){return false;}}
 
-addEventListener('keydown',e=>{if(e.repeat&&(e.code==='KeyE'||e.code==='KeyJ'))return;keys[e.code]=true;
+addEventListener('keydown',e=>{if(e.repeat&&(e.code==='KeyE'||e.code==='KeyJ'))return;
+ if(menu){if(e.code==='Escape'||(e.code==='KeyP'&&menu==='pause')){e.preventDefault();if(menu==='slots')slotsBack();else resumeGame();}return;}
+ keys[e.code]=true;
  if(!$('logcard').hidden&&(e.code==='Enter'||e.code==='Escape'||e.code==='Space')){e.preventDefault();closeLog();return;}
  if(!$('talk').hidden){const n=+e.key;if(n>=1&&n<=talkChoices.length){e.preventDefault();talkChoices[n-1]();}else if(e.code==='Escape')endTalk();return;}
  if(e.code==='KeyJ'||(e.code==='Escape'&&!$('journal').hidden)){toggleJournal();return;}
+ if(started&&!paused&&(e.code==='Escape'||e.code==='KeyP')){e.preventDefault();openPause();return;}
  if(paused)return;
  if(e.code==='KeyE'||e.code==='KeyT'){const tt=talkTarget();if(tt)startTalk(tt);else if(e.code==='KeyE')doScan();}
  if(e.code==='Space'){e.preventDefault();jump();}
@@ -1074,8 +1154,10 @@ function sfx(k){if(k==='echo'){[523,659,784,1047].forEach((f,i)=>tone(f,.9,'sine
  else if(k==='discover'){tone(392,1.2,'triangle',.08);tone(587,1.4,'triangle',.06,1,.15);}
  else if(k==='roar'){tone(90,1.2,'sawtooth',.18,.5);tone(70,1.4,'sawtooth',.12,.6,.05);}
  else if(k==='bird'){const f=2400+Math.random()*1800;tone(f,.12,'sine',.04,1.4);tone(f*1.1,.1,'sine',.03,.8,.15);}}
-function toggleSound(){soundOn=!soundOn;$('bSoundL').textContent=soundOn?'SOUND ON':'SOUND OFF';$('sndWave').style.opacity=soundOn?1:.15;if(master)master.gain.value=soundOn?.6:0;}
-$('bSound').onclick=toggleSound;
+function setSound(on){soundOn=on;$('mSoundOn').classList.toggle('on',on);$('mSoundOff').classList.toggle('on',!on);if(master)master.gain.value=on?.6:0;try{localStorage.setItem('croxian-sound',on?'1':'0');}catch(e){}}
+function toggleSound(){setSound(!soundOn);toast('',soundOn?'Sound on':'Sound off','M toggles sound',1400);}
+$('mSoundOn').onclick=()=>setSound(true);$('mSoundOff').onclick=()=>setSound(false);
+try{if(localStorage.getItem('croxian-sound')==='0')setSound(false);}catch(e){}
 
 /* ================= talking to Orion ================= */
 const ORION_SEAT={x:L.house.x+9.4,z:L.house.z+1.6};let orionLoaded=false;
@@ -1133,9 +1215,9 @@ function startTalk(id='orion'){const npc=NPCS[id];talkNpc=npc;paused=true;try{do
  if(id==='malia')MALIA.yaw=Math.atan2(P.x-MALIA.x,P.z-MALIA.z);
  {const nx=npc.pos.x,nz=npc.pos.z,dx=P.x-nx,dz=P.z-nz,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,gy=heightAt(nx,nz),head=gy+(id==='orion'?1.3:1.65);
   talkCam={pos:new THREE.Vector3(nx+ux*(d+2.3)-uz*1.1,head+.55,nz+uz*(d+2.3)+ux*1.1),look:new THREE.Vector3(nx+ux*.3,head-1.05,nz+uz*.3)};}
- $('talkWho').textContent=npc.meta;const k=save[npc.flag]?'again':'first';save[npc.flag]=true;writeSave();$('talk').hidden=false;showTalk(k);}
+ $('talkWho').textContent=npc.meta;const k=save[npc.flag]?'again':'first';save[npc.flag]=true;$('talk').hidden=false;showTalk(k);}
 function showTalk(k){const n=talkNpc.tree[k];$('talkText').textContent=n.t;const box=$('talkOpts');box.innerHTML='';talkChoices=[];
- if(k==='warm'&&!save.orionWarm){save.orionWarm=true;writeSave();}
+ if(k==='warm'&&!save.orionWarm){save.orionWarm=true;}
  const opts=n.end?[['Leave','__end']]:n.o;
  opts.forEach(([label,next],i)=>{const b=document.createElement('button');const num=document.createElement('i');num.textContent=i+1;b.append(num,document.createTextNode(label));
   const go=()=>{if(next==='__end')endTalk();else showTalk(next);};b.onclick=go;talkChoices.push(go);box.appendChild(b);});
@@ -1148,11 +1230,11 @@ function findScanTarget(){const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);let be
  for(const a of animals){const dx=a.x-P.x,dz=a.z-P.z,d=Math.hypot(dx,dz);if(d>32||d<.5)continue;const dot=(dx*fx+dz*fz)/d;if(dot<.82)continue;const s=d*(2-dot);if(s<bs){bs=s;best=a;}}return best;}
 function doScan(){if(paused)return;{const tt=talkTarget();if(tt){startTalk(tt);return;}}const a=scanTarget;sfx('scan');const fx=$('scanfx');fx.style.opacity=.7;setTimeout(()=>fx.style.opacity=0,220);
  if(!a){toast('','Scanner','Nothing in range. Face an animal within 30 m.',2200);return;}
- const k=a.m.userData.sp;if(!save.species.includes(k)){save.species.push(k);updateStats();writeSave();toast('cy',`New species · ${save.species.length}/${Object.keys(SPECIES).length}`,`${a.o.name}. ${a.o.fact}`,7000);}
+ const k=a.m.userData.sp;if(!save.species.includes(k)){save.species.push(k);updateStats();toast('cy',`New species · ${save.species.length}/${Object.keys(SPECIES).length}`,`${a.o.name}. ${a.o.fact}`,7000);}
  else toast('','Scanned',`${a.o.name}. Already in your journal.`,2000);}
 
 /* ================= main loop ================= */
-const clock=new THREE.Clock();let T=0,lastPlace='',saveT=0,birdT=0,lionWarnT=0;
+const clock=new THREE.Clock();let T=0,lastPlace='',birdT=0,lionWarnT=0;
 const tmpV=new THREE.Vector3(),camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
 const C={dayTop:new THREE.Color(0x2a64b4),dayHor:new THREE.Color(0xe8c89c),setTop:new THREE.Color(0x2a3a6c),setHor:new THREE.Color(0xf58848),nTop:new THREE.Color(0x02040b),nHor:new THREE.Color(0x0a1222)};
 const fogC=new THREE.Color(),topC=new THREE.Color(),horC=new THREE.Color();
@@ -1277,9 +1359,9 @@ const dirName=b=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((b%360)+360)%
 const bearing=(dx,dz)=>Math.atan2(dx,-dz)*180/Math.PI;
 
 function updateGameplay(dt){
- for(const l of LOGS){const got=save.logs.includes(l.id)||(l.last&&!lastReady());l.obj.visible=!got;if(got)continue;if(Math.hypot(l.x-P.x,l.z-P.z)<2.4&&Math.abs(P.y-l.y)<3){save.logs.push(l.id);updateStats();writeSave();sfx('echo');openLog(l);break;}}
+ for(const l of LOGS){const got=save.logs.includes(l.id)||(l.last&&!lastReady());l.obj.visible=!got;if(got)continue;if(Math.hypot(l.x-P.x,l.z-P.z)<2.4&&Math.abs(P.y-l.y)<3){save.logs.push(l.id);updateStats();sfx('echo');openLog(l);break;}}
  // places
- let place='Open savanna';for(const k in L){const p=L[k];if(p.rect?inTown(P.x,P.z,6):Math.hypot(P.x-p.x,P.z-p.z)<(p.flat||WATER_R)+14){place=p.name;if(!save.seen.includes(k)){save.seen.push(k);if(k==='house')toast('warn',"Orion's house",'Your father lives here. You have not spoken in years.',5200);else if(k!=='camp'){toast('','Discovered',p.name,3800);sfx('discover');}writeSave();}}}
+ let place='Open savanna';for(const k in L){const p=L[k];if(p.rect?inTown(P.x,P.z,6):Math.hypot(P.x-p.x,P.z-p.z)<(p.flat||WATER_R)+14){place=p.name;if(!save.seen.includes(k)){save.seen.push(k);if(k==='house')toast('warn',"Orion's house",'Your father lives here. You have not spoken in years.',5200);else if(k!=='camp'){toast('','Discovered',p.name,3800);sfx('discover');}}}}
  if(place!==lastPlace){$('place').textContent=place;lastPlace=place;}
  // objective
  const ne=nearestEcho();
@@ -1345,8 +1427,8 @@ let envTuned=false;
 function applyGfx(q,persist){gfx=q;if(persist){try{localStorage.setItem('croxian-gfx',q);}catch(e){}}
  const sz=QUALITY[q].shadow;if(sun.shadow.mapSize.x!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
  setGrassQuality(q);setMotesQuality(q);buildComposer();resScale=1;resize();updateEnv();markGfx();}
-function markGfx(){document.querySelectorAll('#gfxrow button').forEach(b=>b.classList.toggle('on',b.dataset.q===gfx));}
-document.querySelectorAll('#gfxrow button').forEach(b=>b.onclick=()=>applyGfx(b.dataset.q,true));
+function markGfx(){document.querySelectorAll('.gfxbtns button').forEach(b=>b.classList.toggle('on',b.dataset.q===gfx));}
+document.querySelectorAll('.gfxbtns button').forEach(b=>b.onclick=()=>applyGfx(b.dataset.q,true));
 buildComposer();resize();
 // frame-rate watcher: trims resolution first, then steps quality down once if that isn't enough
 const perf={acc:0,n:0,slow:0,fast:0,dropped:false};
@@ -1359,7 +1441,7 @@ function watchPerf(rawDt){if(paused||!started||document.hidden||rawDt>.25)return
 let mapT=0;
 function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math.min(raw,.05);T+=dt;uTimeG.value=T;watchPerf(raw);
  const day=updateSky();envT-=dt;if(envT<0){envT=coarse?8:3;updateEnv();}
- if(!paused){updateHero(dt);updateGameplay(dt);saveT+=dt;if(saveT>5){saveT=0;writeSave();}
+ if(!paused){updateHero(dt);updateGameplay(dt);
   birdT-=dt;if(birdT<0){birdT=2+Math.random()*6;if(day>.5)sfx('bird');}
   if(windG)windG.gain.value=.18+Math.sin(T*.3)*.08;}
  else if(!started){camYaw+=dt*.04;}
@@ -1373,14 +1455,77 @@ function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math
 
 /* ================= boot ================= */
 const startBtn=$('start');
-function ready(){startBtn.disabled=false;startBtn.textContent=save.logs.length?'Continue':'Begin';$('loadbar').firstElementChild.style.width='100%';$('load').textContent=save.logs.length?`${save.logs.length} of ${LOGS.length} echoes recovered`:'Ready, General.';if(save.logs.length)$('reset').hidden=false;}
+function ready(){startBtn.disabled=false;startBtn.textContent='Begin';$('loadbar').firstElementChild.style.width='100%';$('load').textContent='Ready, General.';
+ $('loadBtn').hidden=!SLOT_KEYS.some((k,i)=>readSlot(i));}
 const fsOK=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
 function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});}catch(e){}}
 $('bFull').hidden=!fsOK;$('bFull').onclick=toggleFull;
 startBtn.onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();$('title').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');started=true;$('touch').hidden=!usingTouch;paused=false;camPitch=.28;camDist=7;camYaw=P.yaw+Math.PI;updateStats();
  if(usingTouch&&fsOK&&!document.fullscreenElement)toggleFull();
  if(!save.logs.length)setTimeout(()=>toast('cy','Summer 2124 · outside Ad-Nostra',"General Mascar. Hawthorne's orders are waiting at the command post.",5600),600);};
-$('reset').onclick=()=>{try{localStorage.removeItem('croxian-save-v3');}catch(e){}save.logs=[];save.species=[];save.seen=[];save.talkedOrion=false;save.orionWarm=false;save.talkedMalia=false;P.x=SPAWN.x;P.z=SPAWN.z;gameTime=16+40/60;startBtn.onclick();};
+/* ================= pause menu, save & load ================= */
+let menu=null,slotsMode='save',slotsFrom='pause',lastSavedAt=null;
+// "unsaved" = echoes, species, places or conversations changed since the last save or load
+const progressKey=()=>JSON.stringify([save.logs,save.species,save.seen,SAVE_FLAGS.map(k=>!!save[k])]);
+let savedKey=progressKey();const unsaved=()=>started&&progressKey()!==savedKey;
+const pad2=n=>String(n).padStart(2,'0');
+const clockStr=t=>{t=((t||0)%24+24)%24;const h=Math.floor(t);return `${pad2(h)}:${pad2(Math.floor((t-h)*60))}`;};
+function applySnapshot(s){
+ save.logs=[...(s.logs||[])];save.species=[...(s.species||[])];save.seen=[...(s.seen||[])];for(const k of SAVE_FLAGS)save[k]=!!s[k];
+ if(s.p){P.x=s.p.x;P.z=s.p.z;}else{P.x=SPAWN.x;P.z=SPAWN.z;}P.yaw=s.yaw!=null?s.yaw:Math.PI;
+ P.y=groundAt(P.x,P.z);P.vy=0;P.spd=0;P.push.x=P.push.z=0;P.ground=true;gameTime=s.t!=null?s.t:16+40/60;
+ endingShown=save.logs.length===LOGS.length;lastPlace='';talkCam=null;camYaw=P.yaw+Math.PI;camPitch=.28;camDist=7;
+ hero.position.set(P.x,P.y,P.z);camera.position.set(P.x+Math.sin(camYaw)*7,P.y+3.5,P.z+Math.cos(camYaw)*7);envT=0;
+ updateStats();savedKey=progressKey();}
+function releaseInput(){for(const k in keys)keys[k]=false;if(joy.id!==null)endJoy();looks.clear();pinch0=null;dragging=false;}
+function openPause(){if(!started||menu||paused)return;paused=true;menu='pause';releaseInput();try{document.exitPointerLock();}catch(e){}
+ $('prompt').hidden=true;renderPause();$('pause').hidden=false;$('mResume').focus({preventScroll:true});}
+function renderPause(){const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ $('pStat').innerHTML='';const add=(lab,val)=>{const d=document.createElement('div');d.append(lab+' ');const b=document.createElement('b');b.textContent=val;d.append(b);$('pStat').append(d);};
+ add('Location',lastPlace||'Terra Imperia Encampment');add('Echoes',`${save.logs.length}/${LOGS.length}`);add('Species',`${save.species.length}/${Object.keys(SPECIES).length}`);add('Time',clockStr(gameTime));
+ $('mLoad').disabled=!SLOT_KEYS.some((k,i)=>readSlot(i));
+ $('mSaveL').textContent=unsaved()?'unsaved progress':lastSavedAt?`saved ${hm(lastSavedAt)}`:'3 slots';
+ const q=$('mQuit');q.classList.remove('confirm');delete q.dataset.c;q.firstElementChild.textContent='Quit to title';$('mQuitL').textContent=unsaved()?'unsaved progress will be lost':'';
+ markGfx();$('mFullRow').hidden=!fsOK;}
+function resumeGame(){$('pause').hidden=true;$('slots').hidden=true;menu=null;paused=false;canvas.focus?.({preventScroll:true});
+ if(!usingTouch){try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}}
+function slotsBack(){$('slots').hidden=true;if(slotsFrom==='pause'){menu='pause';renderPause();$('pause').hidden=false;$('mSave').focus({preventScroll:true});}else{menu=null;ready();startBtn.focus({preventScroll:true});}}
+function openSlots(mode,from){slotsMode=mode;slotsFrom=from;menu='slots';$('pause').hidden=true;
+ $('sMeta').textContent=mode==='save'?'Save game':'Load game';$('sTitle').textContent=mode==='save'?'Choose a slot':'Choose a save';
+ $('sNote').textContent=mode==='save'?'The game never saves on its own. Pick a slot to keep your progress.':'Loading replaces your current game. Anything you haven\'t saved will be lost.';
+ renderSlots();$('slots').hidden=false;const f=$('sList').querySelector('button:not([disabled])');f&&f.focus({preventScroll:true});}
+function slotText(s){return s?`${s.place||'The savanna'} · ${s.logs.length}/${LOGS.length} echoes · ${(s.species||[]).length}/${Object.keys(SPECIES).length} species · ${clockStr(s.t)} in game`:'Empty';}
+function savedWhen(s){if(!s||!s.savedAt)return s?'earlier':'';const d=new Date(s.savedAt),now=new Date();
+ return d.toDateString()===now.toDateString()?'today '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'numeric',month:'short'})+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function renderSlots(){const box=$('sList');box.innerHTML='';
+ SLOT_KEYS.forEach((k,i)=>{const s=readSlot(i);if(i===0&&(slotsMode==='save'||!s))return;const row=document.createElement('div');row.className='slotrow';
+  const b=document.createElement('button');b.className='mi slot'+(s?'':' empty');
+  const top=document.createElement('div');top.className='top';const nm=document.createElement('b');nm.textContent=SLOT_NAMES[i];const when=document.createElement('span');when.textContent=savedWhen(s);top.append(nm,when);
+  const line=document.createElement('div');line.className='line';line.textContent=slotText(s);b.append(top,line);
+  if(slotsMode==='save'){
+   b.onclick=()=>{if(s&&!b.classList.contains('confirm')){b.classList.add('confirm');nm.textContent=`${SLOT_NAMES[i]} · press again to overwrite`;setTimeout(()=>{if(b.isConnected){b.classList.remove('confirm');nm.textContent=SLOT_NAMES[i];}},3500);return;}
+    if(writeSlot(i)){savedKey=progressKey();lastSavedAt=Date.now();toast('cy','Game saved',`${SLOT_NAMES[i]} · ${lastPlace||'Terra Imperia Encampment'}`,2600);slotsBack();}else toast('warn','Could not save','This browser is blocking storage (private mode?).',4200);};}
+  else{if(!s)b.disabled=true;else b.onclick=()=>loadSlot(i);}
+  row.append(b);
+  if(s){const d=document.createElement('button');d.className='del';d.textContent='Delete';d.setAttribute('aria-label',`Delete ${SLOT_NAMES[i]}`);
+   d.onclick=()=>{if(!d.classList.contains('confirm')){d.classList.add('confirm');d.textContent='Sure?';setTimeout(()=>{if(d.isConnected){d.classList.remove('confirm');d.textContent='Delete';}},3000);return;}
+    try{localStorage.removeItem(k);}catch(e){}renderSlots();toast('',`${SLOT_NAMES[i]} deleted`,'',1800);};row.append(d);}
+  box.append(row);});}
+function loadSlot(i){const s=readSlot(i);if(!s)return;applySnapshot(s);lastSavedAt=s.savedAt||null;$('slots').hidden=true;
+ if(slotsFrom==='title'){menu=null;startBtn.onclick();}else{resumeGame();}
+ toast('cy','Game loaded',`${SLOT_NAMES[i]} · ${s.place||'The savanna'}`,2600);}
+function quitToTitle(){const q=$('mQuit');
+ if(unsaved()&&!q.dataset.c){q.dataset.c=1;q.classList.add('confirm');q.firstElementChild.textContent='Press again to quit';setTimeout(()=>{if(q.dataset.c){delete q.dataset.c;q.classList.remove('confirm');q.firstElementChild.textContent='Quit to title';}},3500);return;}
+ applySnapshot({});lastSavedAt=null;$('pause').hidden=true;$('slots').hidden=true;menu=null;started=false;paused=true;releaseInput();
+ for(const id of ['hud','touch','talk','logcard','journal'])$(id).hidden=true;document.body.classList.remove('playing');$('title').hidden=false;ready();startBtn.focus({preventScroll:true});}
+$('bPause').onclick=openPause;$('mResume').onclick=resumeGame;$('mSave').onclick=()=>openSlots('save','pause');$('mLoad').onclick=()=>openSlots('load','pause');
+$('mJournal').onclick=()=>{$('pause').hidden=true;menu=null;paused=false;toggleJournal();};$('mQuit').onclick=quitToTitle;$('mFull').onclick=toggleFull;
+$('sBack').onclick=slotsBack;$('loadBtn').onclick=()=>openSlots('load','title');
+// losing the mouse lock (Esc), switching tabs or locking the phone pauses the game
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&started&&!paused&&!usingTouch)openPause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)openPause();});
+// closing or reloading the tab with unsaved progress asks the browser to confirm first
+addEventListener('beforeunload',e=>{if(unsaved()){e.preventDefault();e.returnValue='';}});
 
 /* ================= character models =================
    Over http(s) the .glb files are fetched directly. If that fails, or the page was opened straight from a folder
