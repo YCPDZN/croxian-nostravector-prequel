@@ -804,9 +804,11 @@ const campBanners=[];
  for(const [geo,col] of [[ribbon(0,2.6,.05),0x9c7b52],[ribbon(-.72,.3,.07),0x5e4429],[ribbon(.72,.3,.07),0x5e4429]]){
   const m=new THREE.Mesh(geo,std(col,1,0,{...po,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m);}}
 
-// Nico, working the crop rows behind the farmhouse
+// Nico, out in the crop rows behind the farmhouse. Her model (Nostravector's own) is loaded with the cast below;
+// this simple figure only stands in if it can't be loaded.
 const NICO={x:L.farm.x-4.8,z:L.farm.z-8,yaw:Math.PI/2,obj:null,rig:{}};
-{const w=new THREE.Group(),skin=std(0x7a4c30,.8),shirt=std(0xb9763c,.9),trou=std(0x46525c,.95),boot=std(0x2a2018,.9),straw=std(0xd8b56e,1),tool=std(0x6b4a2c,.9);
+colliders.push({x:NICO.x,z:NICO.z,r:.45});
+function nicoFallback(){const w=new THREE.Group(),skin=std(0x7a4c30,.8),shirt=std(0xb9763c,.9),trou=std(0x46525c,.95),boot=std(0x2a2018,.9),straw=std(0xd8b56e,1),tool=std(0x6b4a2c,.9);
  const r=NICO.rig;const limb=(x,y,mat,len,th)=>{const p=new THREE.Group();p.position.set(x,y,0);w.add(p);add(p,new THREE.BoxGeometry(th,len,th),mat,0,-len/2,0);return p;};
  r.lLeg=limb(-.13,.92,trou,.9,.19);r.rLeg=limb(.13,.92,trou,.9,.19);for(const l of [r.lLeg,r.rLeg])add(l,new THREE.BoxGeometry(.22,.12,.32),boot,0,-.86,.05);
  r.body=new THREE.Group();w.add(r.body);add(r.body,new THREE.BoxGeometry(.5,.62,.28),shirt,0,1.23,0);
@@ -816,7 +818,6 @@ const NICO={x:L.farm.x-4.8,z:L.farm.z-8,yaw:Math.PI/2,obj:null,rig:{}};
  r.rArm=new THREE.Group();r.rArm.position.set(.31,1.5,0);r.body.add(r.rArm);add(r.rArm,new THREE.BoxGeometry(.14,.58,.14),shirt,0,-.29,0);add(r.rArm,new THREE.BoxGeometry(.12,.12,.12),skin,0,-.62,0);
  r.hoe=new THREE.Group();r.hoe.position.set(0,-.62,0);r.rArm.add(r.hoe);add(r.hoe,new THREE.CylinderGeometry(.025,.025,1.5,6),tool,0,0,.3,Math.PI/2*.85);add(r.hoe,new THREE.BoxGeometry(.24,.04,.16),std(0x6f7478,.5,.6),0,-.05,1.04);
  w.position.set(NICO.x,heightAt(NICO.x,NICO.z),NICO.z);w.rotation.y=NICO.yaw;scene.add(w);NICO.obj=w;
- colliders.push({x:NICO.x,z:NICO.z,r:.45});
  anim.push((t,dt)=>{const d=Math.hypot(P.x-NICO.x,P.z-NICO.z),near=d<10;
   NICO.yaw+=angDiff(NICO.yaw,near?Math.atan2(P.x-NICO.x,P.z-NICO.z):Math.PI/2)*Math.min(1,dt*(near?2.2:.8));w.rotation.y=NICO.yaw;
   // hoeing when alone; stands up, hoe grounded, once someone comes close
@@ -1019,7 +1020,7 @@ const LOGS=[
  {id:'outpost',at:'outpost',speaker:'HFOS Coastal Command',date:'Notice · summer 2124',title:'To the people of Ad-Nostra',
   text:"A Terra Imperia garrison under General C. Mascar will camp east of the town through the summer.\n\nThe Federation Guard keeps the peace inside the gate, as always. Soldiers are welcome at the market and at the Salt Lantern.\n\nNo fighting inside."},
  {id:'farm',at:'farm',speaker:'A board by the farm gate',date:'Summer 2124',title:"Ask, don't take",
-  text:"The tracks end at a fence and a hand-painted board: ASK, DON'T TAKE.\n\nUnder it, in chalk:\n\nDaniel's in Ad-Nostra till Thursday. Pump's broken, so the water comes from the watering hole now, one barrel at a time. If you've come to shoot something, keep walking.\n\n— N.\n\nBehind the farmhouse, someone is working the crop rows. They have already seen you."},
+  text:"The tracks end at a fence and a hand-painted board: ASK, DON'T TAKE.\n\nUnder it, in chalk:\n\nDaniel's in Ad-Nostra till Thursday. Pump's broken, so the water comes from the watering hole now, one barrel at a time. If you've come to shoot something, keep walking.\n\n— N.\n\nBehind the farmhouse, a woman in a long dark coat stands in the crop rows. She has already seen you."},
  {id:'house',at:'house',speaker:'Croxian Mascar',date:'Summer 2124',title:"Your father's porch",
   text:"The light's on. He's in the chair on the porch, one eye on the road, the way he always sat.\n\nHe'll tell anyone in Ad-Nostra that his boy is a fine soldier. He just won't say it to you. You haven't said anything to him either. Not in years.\n\nYou could walk up the steps.\n\nHe has already seen you. He hasn't looked away."},
 ];
@@ -1208,7 +1209,7 @@ const nearOrion=()=>orionLoaded&&!paused&&Math.hypot(P.x-ORION_SEAT.x,P.z-ORION_
 const MALIA={x:L.camp.x+Math.sin(CAMP_GATE)*6.2+Math.cos(CAMP_GATE)*4.6,z:L.camp.z+Math.cos(CAMP_GATE)*6.2-Math.sin(CAMP_GATE)*4.6,yaw:CAMP_GATE,obj:null,rig:{}};
 colliders.push({x:MALIA.x,z:MALIA.z,r:.45});
 const nearMalia=()=>MALIA.obj&&!paused&&Math.hypot(P.x-MALIA.x,P.z-MALIA.z)<3.2;
-const nearNico=()=>!paused&&Math.hypot(P.x-NICO.x,P.z-NICO.z)<3.2;
+const nearNico=()=>NICO.obj&&!paused&&Math.hypot(P.x-NICO.x,P.z-NICO.z)<3.2;
 const talkTarget=()=>nearOrion()?'orion':nearMalia()?'malia':nearNico()?'nico':null;
 const BYE=['I should get back to camp.','leave'];
 const TALK={
@@ -1258,20 +1259,21 @@ const TALK_M={
 const NBYE=['I should get back to camp.','leave'];
 // Nico: first meeting, out in the crop rows behind the farmhouse
 const TALK_N={
- first:{t:"The farmer straightens up between the crop rows, one hand shading their eyes. The look goes to the crimson on your shoulder, then to your rifle, then back to your face.\n\n\"If you're here about the pump, you're a day late. If you're here to tell me to move, you're about thirty years late.\"",
+ first:{t:"The farmer straightens up between the crop rows, one hand shading her eyes. A long dark coat, dust on the boots. Her look goes to the Terra Imperia colours, then to the blade on your back, then to your face, and stays there a moment longer than it needs to.\n\n\"If you're here about the pump, you're a day late. If you're here to tell me to move, you'll have to get in line behind the elephants.\"",
   o:[['General Croxian Mascar, Terra Imperia.','intro'],['I followed your cart tracks from the watering hole.','tracks'],["Nobody's telling you to move.",'move']]},
  tracks:{t:"\"Followed my tracks.\" A dry look. \"That's either very good soldiering or very bad manners.\"\n\n\"You've got a name, or do I keep calling you soldier?\"",o:[['Croxian Mascar. General, Terra Imperia.','intro']]},
- move:{t:"\"That's what the last army said, too. Then they dug a trench through my mother's field.\"\n\nThe farmer studies you a moment longer. \"Fine. You've got a name, soldier?\"",o:[['Croxian Mascar. General, Terra Imperia.','intro']]},
- intro:{t:"\"A general. Out here on foot, dust to the knees.\" The farmer wipes a hand on their trousers and holds it out over the crop row anyway. \"Nico. This is my farm.\"\n\nThen, slower: \"Mascar. There's an old man on the edge of Ad-Nostra with that name. One eye. Buys eggs off us on Thursdays and tells the whole market his boy's in the army.\"",
+ move:{t:"\"Good. I've only had this place a year, and I'm getting attached to it.\"\n\nShe studies you a moment longer, then smiles, quick and crooked. \"Fine. You've got a name, soldier, or should I guess?\"",o:[['Croxian Mascar. General, Terra Imperia.','intro']]},
+ intro:{t:"\"A general. Out here on foot, dust to the knees.\" She wipes a hand on her jeans and holds it out over the crop row anyway. \"Nico. This is my farm.\"\n\nThen, slower: \"Mascar. There's an old man on the edge of Ad-Nostra with that name. One eye. Buys eggs off us on Thursdays and tells the whole market his boy's in the army.\"",
   o:[["That's my father.",'father'],['What do you grow out here?','grow']]},
- father:{t:"\"Thought so. You stand like him. Like the ground might move.\"\n\nNico leans on the hoe. \"He's proud of you, you know. Won't shut up about it. Shame he tells the egg seller instead of you.\"",o:[['What do you grow out here?','grow'],["We're camped south-west of here for the summer.",'camp']]},
- grow:{t:"\"Sorghum, beans, a goat with opinions. Whatever the elephants leave.\" A nod at a trampled corner of the field. \"They came back to the watering hole a few years ago. Glad of it. Less glad when they come for supper.\"",o:[["We're camped south-west of here for the summer.",'camp'],NBYE]},
- camp:{t:"\"I've seen your lights. The whole savanna has.\"\n\nNico tips the hat back. \"Your people want anything from out here, they ask. They don't take. That's the rule on this road. You'll have seen the board.\"",o:[["That's my rule too.",'rule'],NBYE]},
+ father:{t:"\"Thought so. You stand like him. Like the ground might move.\"\n\nNico folds her arms. \"He's proud of you, you know. Won't shut up about it. Shame he tells the egg seller instead of you.\"",o:[['What do you grow out here?','grow'],["We're camped south-west of here for the summer.",'camp']]},
+ grow:{t:"\"Sorghum, beans, a goat with opinions. Whatever the elephants leave. My husband swears the goat's the real farmer and we just work for her.\" A nod at a trampled corner of the field. \"They came back to the watering hole a few years ago. Glad of it. Less glad when they come for supper.\"",o:[["We're camped south-west of here for the summer.",'camp'],NBYE]},
+ camp:{t:"\"I've seen your lights. The whole savanna has.\"\n\nNico pushes her hair out of her eyes. \"Your people want anything from out here, they ask. They don't take. That's the rule on this road. You'll have seen the board.\"",o:[["That's my rule too.",'rule'],NBYE]},
  rule:{t:"\"Then we'll get on.\"\n\nSomething eases in Nico's shoulders. \"There's coffee on the stove, if a general drinks coffee with farmers. And the road's open, if you're ever passing on patrol.\"",o:[['I will be.','coffee'],['Show me that pump first.','pump']]},
  pump:{t:"You spend the better part of an hour on your back in the dust under the water tank, with Nico passing you tools and opinions in roughly equal measure.\n\nThe pump coughs, splutters, then runs.\n\n\"Huh,\" says Nico. \"Useful sort of general.\"",o:[['I will be back.','coffee']]},
- coffee:{t:"\"Good. Mind the lions at the kopje on your way. They don't care about rank.\"\n\nNico is already back in the rows, but looks up once more as you reach the gate.",end:true},
- again:{t:"\"General. Back on my road.\"\n\nNico doesn't sound sorry about it. \"Coffee's on. The goat's in a mood.\"",o:[['What do you grow out here?','grow'],['How is the pump?','pump2'],['You knew my father before I did, lately.','father2'],NBYE]},
- pump2:{t:"\"Running. Your general's fix held.\" A pause. \"That's you. I'm told you're the general.\"",o:[['You knew my father before I did, lately.','father2'],NBYE]},
+ coffee:{t:"\"Good. Mind the lions at the kopje on your way. They don't care about rank.\"\n\n\"Good luck, General. I'd lend you some of mine, but I'm using it.\"\n\nShe's already back in the rows, but she looks up once more as you reach the gate.",end:true},
+ again:{t:"\"General. Back on my road.\"\n\nNico doesn't sound sorry about it. \"Coffee's on. The goat's in a mood.\"",o:[['What do you grow out here?','grow'],['How is the pump?','pump2'],['You see my father more than I do.','father2'],["What's out here at night?",'stars'],NBYE]},
+ pump2:{t:"\"Running. Your general's fix held.\" A pause. \"That's you. I'm told you're the general.\"",o:[['You see my father more than I do.','father2'],NBYE]},
+ stars:{t:"\"Stars. More than you'd believe, once the camp lights are off.\"\n\nShe points without looking, straight to three of them in a row, low over the porch. \"My grandmother used to show me those. She said they'd still be there whenever I woke up.\"\n\nA small laugh. \"She was right about that, at least.\"",o:[['Thank you, Nico.','leave'],NBYE]},
  father2:{t:"\"Thursdays. Eggs, and the same story about his boy.\"\n\nNico looks west, toward Ad-Nostra. \"His porch light's on most nights. Just so you know.\"",o:[['Thank you, Nico.','leave'],NBYE]},
  leave:{t:"\"Go on, then, General. You know where the road is now.\"",end:true},
 };
@@ -1632,8 +1634,8 @@ addEventListener('beforeunload',e=>{if(unsaved()){e.preventDefault();e.returnVal
    Over http(s) the .glb files are fetched directly. If that fails, or the page was opened straight from a folder
    (file://, where browsers block fetch), the same models come from models.js through a plain <script> tag. */
 const loader=new GLTFLoader();
-const MODEL_FILES={croxian:'models/croxian_unhelmeted.glb',orion:'models/orion.glb',malia:'models/malia.glb',hfos:'models/hfos_soldier.glb'};
-const MODEL_SIZE={croxian:.72,orion:1.03,malia:.65,hfos:.42};
+const MODEL_FILES={croxian:'models/croxian_unhelmeted.glb',orion:'models/orion.glb',malia:'models/malia.glb',hfos:'models/hfos_soldier.glb',nico:'models/nico.glb'};
+const MODEL_SIZE={croxian:.72,orion:1.03,malia:.65,hfos:.42,nico:3.51};
 let embedded=null;
 function loadEmbedded(){if(!embedded)embedded=new Promise((res,rej)=>{if(window.CROXIAN_MODELS)return res(window.CROXIAN_MODELS);
  const sc=document.createElement('script');sc.src='models.js';sc.async=true;sc.onload=()=>window.CROXIAN_MODELS?res(window.CROXIAN_MODELS):rej(new Error('models.js is empty'));
@@ -1646,7 +1648,7 @@ async function fetchGLB(key,onProg){const r=await fetch(MODEL_FILES[key]);if(!r.
 async function modelBuffer(key,onProg){
  if(/^https?:$/.test(location.protocol)){try{return await fetchGLB(key,onProg);}catch(e){console.info(`[croxian] ${key}: fetch failed (${e.message}), using models.js`);}}
  const m=await loadEmbedded();if(!m[key])throw new Error('models.js has no '+key);return b64ToBuf(m[key]);}
-const prog={};let pending=4;
+const prog={};let pending=Object.keys(MODEL_FILES).length;
 function showProg(){let a=0,t=0;for(const k in MODEL_SIZE){a+=(prog[k]||0)*MODEL_SIZE[k];t+=MODEL_SIZE[k];}const p=a/t;$('loadbar').firstElementChild.style.width=(8+p*92).toFixed(1)+'%';if(pending)$('load').textContent=`Loading the cast… ${Math.round(p*100)}%`;}
 function loadModel(key,onLoad,onErr){prog[key]=0;showProg();
  modelBuffer(key,p=>{prog[key]=p;showProg();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(g=>{onLoad(g);})
@@ -1697,6 +1699,14 @@ loadModel('malia',gltf=>{const m=bakeModel(gltf.scene,['body','head','leftArm','
  if(MALIA.rig.rightArm)MALIA.rig.rightArm.rotation.x=-.7;
  anim.push((t,dt)=>{const d=Math.hypot(P.x-MALIA.x,P.z-MALIA.z);if(d<9)MALIA.yaw+=angDiff(MALIA.yaw,Math.atan2(P.x-MALIA.x,P.z-MALIA.z))*Math.min(1,dt*2);else MALIA.yaw+=angDiff(MALIA.yaw,CAMP_GATE)*Math.min(1,dt*.8);
   w.rotation.y=MALIA.yaw;const r=MALIA.rig;if(r.body)r.body.position.y=r.body0+Math.sin(t*1.6)*.012;if(r.leftArm)r.leftArm.rotation.x=Math.sin(t*1.6)*.03;if(r.cape)r.cape.rotation.x=-.06+Math.sin(t*2.1)*.04;});});
+// Nico (Nostravector's own model: a static mesh, so she turns and breathes as a whole), standing in her crop rows
+loadModel('nico',gltf=>{const m=bakeModel(gltf.scene);const b0=new THREE.Box3().setFromObject(m),s=1.72/(b0.max.y-b0.min.y);
+ const w=new THREE.Group();w.add(m);m.position.y=-b0.min.y;w.scale.setScalar(s);w.position.set(NICO.x,heightAt(NICO.x,NICO.z),NICO.z);w.rotation.y=NICO.yaw;scene.add(w);NICO.obj=w;
+ anim.push((t,dt)=>{const d=Math.hypot(P.x-NICO.x,P.z-NICO.z),near=d<10;
+  // looks over the rows when alone, turns to face you as you come close
+  NICO.yaw+=angDiff(NICO.yaw,near?Math.atan2(P.x-NICO.x,P.z-NICO.z):Math.PI/2+Math.sin(t*.23)*.5)*Math.min(1,dt*(near?2.2:.6));w.rotation.y=NICO.yaw;
+  m.scale.y=1+Math.sin(t*1.7)*.006;m.rotation.z=Math.sin(t*.9)*.012;});},
+ ()=>nicoFallback());
 // Federation Guard on Ad-Nostra's gate
 loadModel('hfos',gltf=>{const m=bakeModel(gltf.scene);const b0=new THREE.Box3().setFromObject(m),s=1.85/(b0.max.y-b0.min.y);
  for(const [x,z] of SENTRY_SPOTS){const c=m.clone(true);const w=new THREE.Group();w.add(c);c.position.y=-b0.min.y;w.scale.setScalar(s);w.position.set(x,TOWN_H,z);w.rotation.y=Math.PI/2;scene.add(w);}});

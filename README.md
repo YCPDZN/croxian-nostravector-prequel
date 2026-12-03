@@ -32,7 +32,7 @@ There is nothing to collect. The objective is a scouting patrol that ends with C
 2. **The Watering Hole.** Scout the north shore (the drone's survey log opens there).
 3. **The cart tracks.** Two wheel ruts and a worn strip of ground run north through the grass. From here the objective gives no distance to the farm. You follow the tracks, and the map only draws the stretch you've walked.
 4. **The farmhouse.** The tracks end at a gate with a hand-painted board: *ASK, DON'T TAKE*. Someone is working the crop rows behind the house.
-5. **Nico.** A first meeting. Nico has heard the name Mascar before: from a one-eyed old man who buys eggs on Thursdays. You can offer to fix the pump.
+5. **Nico.** A first meeting. She has heard the name Mascar before: from a one-eyed old man who buys eggs on Thursdays. You can offer to fix the pump, and next time ask her about the stars over the porch.
 6. **Report back** to Malia, who puts the farmhouse road on the patrol rotation.
 
 The HUD shows the current step, and the compass and map mark where to go, except while you follow the tracks. The patrol is worked out from what you've done, so you can wander off and pick it up again anywhere. Each place on the map also has a **field note** (Hawthorne's orders, Orion's recordings, Talina's carving, Malia's roster and so on). You get it the first time you reach that place and can read it in the journal (J).
@@ -61,14 +61,14 @@ The world look: a sky shader with drifting clouds, a sun disc and moon. The sky 
 - **Orion Mascar**: his father. Born 2069, veteran of the Third World War (2080–2095), where he trained a 16-year-old Thomas Hawthorne. Lives on the edge of Ad-Nostra. He and Croxian haven't spoken in years.
 - **Talina Mascar** (born Talina Alvarez): his mother. British-Spanish. She took Orion's eye in Dover in 2090.
 - **Malia de Toro**: General of Terra Imperia, born in Spain in 2096. A fellow general (not yet anything more), and the one who writes the patrol rosters.
-- **Nico**: a farmer out on the savanna north of the Watering Hole, past the edge of Terra Imperia's maps. Croxian hasn't met Nico yet. That's the patrol.
+- **Nico**: born in 2000, frozen in 2030, woken in 2123 into a world that had fought a Third World War without her. A year on, she has a farmhouse on the savanna, past the edge of Terra Imperia's maps, and a husband, Daniel. Croxian hasn't met her yet. That's the patrol.
 
 ## What's in the world
 
 - **Ad-Nostra**: the harbour town, laid out after `buildTown()` in Nostravector Remastered. It has the east gate with Federation Guard sentries, the main street, the Harbour Office, The Salt Lantern, the Clinic and General Supplies. There's a market square with its signal tower and baobab, plus warehouses, cranes, piers, dhows and a freighter.
 - **Terra Imperia Encampment**: your starting point. It has black walls, watchtowers, tents under crimson banners, the command post, a dropship pad, the garrison, and Malia.
 - **Orion's House**: on the edge of town, with the porch facing east. Orion sits in his chair and can be spoken to.
-- **Nico's Farmhouse**: out on the savanna north of the Watering Hole, at the end of the cart tracks. Nico works the crop rows behind the house.
+- **Nico's Farmhouse**: out on the savanna north of the Watering Hole, at the end of the cart tracks. Nico stands in the crop rows behind the house.
 - **The savanna**: the Watering Hole, the Old War Bunker, the Iron Graveyard, the Old Baobab, Simba Kopje and the HFOS Coastal Station.
 - **Wildlife**: zebras, giraffes, elephants, gazelles, ostriches and a lion pride. There are six species to scan into the journal.
 - **Ten field notes**, one per place: recordings and notes from Hawthorne, Orion, Talina, Malia, the Federation and Nico's gate board. Nothing to pick up. Reaching the place adds its note to the journal.
@@ -80,12 +80,12 @@ The world look: a sky shader with drifting clouds, a sun disc and moon. The sky 
 | Path | What it is |
 |---|---|
 | `index.html` | the whole game (Three.js 0.160 from jsDelivr) |
-| `models/*.glb` | the four character models |
-| `models.js` | the same four models, base64-encoded, for when the page is opened without a server |
+| `models/*.glb` | the five character models |
+| `models.js` | the same five models, base64-encoded, for when the page is opened without a server |
 | `*-model.txt` | older base64 copies; no longer used, safe to delete |
 
-The Orion, Malia and HFOS soldier models come from [Nostravector Remastered](https://github.com/YCPDZN/nostravector-remastered). After editing a `.glb`, rebuild `models.js`:
+The Orion, Malia, Nico (*Lady Luck*, `assets/models/companions/nico_lady_luck.glb`) and HFOS soldier models come from [Nostravector Remastered](https://github.com/YCPDZN/nostravector-remastered). After editing a `.glb`, rebuild `models.js`:
 
 ```sh
-python3 -c "import base64;m={'croxian':'croxian_unhelmeted','orion':'orion','malia':'malia','hfos':'hfos_soldier'};open('models.js','w').write('window.CROXIAN_MODELS={'+','.join(f'\"{k}\":\"'+base64.b64encode(open(f'models/{v}.glb','rb').read()).decode()+'\"' for k,v in m.items())+'};\n')"
+python3 -c "import base64;m={'croxian':'croxian_unhelmeted','orion':'orion','malia':'malia','hfos':'hfos_soldier','nico':'nico'};open('models.js','w').write('window.CROXIAN_MODELS={'+','.join(f'\"{k}\":\"'+base64.b64encode(open(f'models/{v}.glb','rb').read()).decode()+'\"' for k,v in m.items())+'};\n')"
 ```
