@@ -58,7 +58,7 @@ The world look: a sky shader with drifting clouds, a sun disc and moon. The sky 
 ## The cast
 
 - **Croxian Mascar**: you. General of Terra Imperia command, Human Federation of Sol. When he introduces himself, he says exactly that. Born in Kaliningrad in 2094, raised in England.
-- **The Federation in 2124**: President **Darius Ancin** is head of state. **Thomas Hawthorne** is Head of Government, working under him, and Croxian's orders come from Hawthorne.
+- **The Federation in 2124**: President **Darius Ancin** is head of state. **Thomas Hawthorne** is Prime Minister (head of government), working under him, and Croxian's orders come from Hawthorne. The title Grand Imperarch only comes later, when he leads Terra Imperia's breakaway from the Federation, so this game never uses it.
 - **Orion Mascar**: his father. Born 2069, veteran of the Third World War (2080–2095), where he trained a 16-year-old Thomas Hawthorne. Lives on the edge of Ad-Nostra. He and Croxian haven't spoken in years.
 - **Talina Mascar** (born Talina Alvarez): his mother. British-Spanish. She took Orion's eye in Dover in 2090.
 - **Malia de Toro**: General of Terra Imperia, born in Spain in 2096. A fellow general (not yet anything more), and the one who writes the patrol rosters.
@@ -73,7 +73,7 @@ The world look: a sky shader with drifting clouds, a sun disc and moon. The sky 
 - **The savanna**: the Watering Hole, the Old War Bunker, the Iron Graveyard, the Old Baobab, Simba Kopje and the HFOS Coastal Station.
 - **Wildlife**: zebras, giraffes, elephants, gazelles, ostriches and a lion pride. There are six species to scan into the journal.
 - **Ten field notes**, one per place: recordings and notes from Hawthorne, Orion, Talina, Malia, the Federation and Nico's gate board. Nothing to pick up. Reaching the place adds its note to the journal.
-- **A codex** in the journal (J), open from the start: the Human Federation of Sol (founded in 2095 after the Third World War, and in decline ever since), President Darius Ancin (elected head of state in a landslide in 2123), Thomas Hawthorne (Head of Government), Terra Imperia command, the Third World War and Ad-Nostra.
+- **A codex** in the journal (J), open from the start: the Human Federation of Sol (founded in 2095 after the Third World War, and in decline ever since), President Darius Ancin (elected head of state in a landslide in 2123), Thomas Hawthorne (Prime Minister), Terra Imperia command, the Third World War and Ad-Nostra.
 - **Conversations** with Orion, Malia and Nico. Topics include Dover (the eye, and Croxian's fall from the sea wall at age four), the Mascar name (Spanish in the 1900s, fled the Falangists to England, fully British now), Hawthorne, the army, and the farm.
 - A full day-and-night cycle, with the town's windows and lamps lit at night.
 
