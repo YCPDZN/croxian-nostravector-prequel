@@ -73,6 +73,7 @@ The world look: a sky shader with drifting clouds, a sun disc and moon. The sky 
 - **The savanna**: the Watering Hole, the Old War Bunker, the Iron Graveyard, the Old Baobab, Simba Kopje and the HFOS Coastal Station.
 - **Wildlife**: zebras, giraffes, elephants, gazelles, ostriches and a lion pride. There are six species to scan into the journal.
 - **Ten field notes**, one per place: recordings and notes from Hawthorne, Orion, Talina, Malia, the Federation and Nico's gate board. Nothing to pick up. Reaching the place adds its note to the journal.
+- **A codex** in the journal (J), open from the start: the Human Federation of Sol (founded in 2095 after the Third World War, and in decline ever since), President Darius Ancin (elected head of state in a landslide in 2123), Thomas Hawthorne (Head of Government), Terra Imperia command, the Third World War and Ad-Nostra.
 - **Conversations** with Orion, Malia and Nico. Topics include Dover (the eye, and Croxian's fall from the sea wall at age four), the Mascar name (Spanish in the 1900s, fled the Falangists to England, fully British now), Hawthorne, the army, and the farm.
 - A full day-and-night cycle, with the town's windows and lamps lit at night.
 

@@ -149,6 +149,7 @@ body.touch #talk .opts i{display:none}
 #journal li{font-size:14px;display:flex;gap:10px;align-items:baseline;min-height:30px;padding:4px 0;border-bottom:1px solid rgba(243,233,214,.06)}
 #journal li button{background:none;border:0;padding:0;text-align:left;color:var(--bone);text-decoration:underline;text-decoration-color:rgba(95,227,232,.5);text-underline-offset:3px}
 #journal li.no{color:var(--bone-3)}
+#journal .codex{margin:0 0 14px}#journal .codex ul{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:18px}
 #journal li i{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--bone-3);min-width:2.5em}
 /* ---------- pause + save/load menus ---------- */
 .overlay{position:fixed;inset:0;z-index:25;display:flex;overflow-y:auto;overscroll-behavior:contain;
@@ -360,6 +361,7 @@ body.touch .ib{min-width:42px;min-height:42px;justify-content:center;padding:8px
     <div><h3>Field notes</h3><ul id="jLogs"></ul></div>
     <div><h3>Wildlife scanned</h3><ul id="jSpecies"></ul></div>
   </div>
+  <div class="codex"><h3>Codex · the world in 2124</h3><ul id="jCodex"></ul></div>
   <div class="row"><button class="btn" id="jClose">Close</button><span class="hint">J / Esc</span></div>
 </div>
 
@@ -1026,6 +1028,23 @@ const LOGS=[
 ];
 for(const l of LOGS){l.x=L[l.at].x;l.z=L[l.at].z;}
 
+/* ================= codex (lore) =================
+   Background reading in the journal: open from the start, nothing to unlock. */
+const CODEX=[
+ {title:'The Human Federation of Sol',tag:'Government · founded 2095 AD',
+  text:"The Human Federation of Sol was founded in 2095 AD, after the Third World War, out of the governments that were still standing. One flag for humanity. One parliament, in the House of Commons at New London. One promise: never again.\n\nIt kept the promise about the war. It has struggled with almost everything else.\n\nThe decline began almost at once. The rebuilding money ran out before the rebuilding did. Provinces that had joined in desperation stopped answering letters once the desperation passed. Every decade the Federation has collected less and promised more, and the distance between New London and the places it governs has grown.\n\nBy 2124 the Federation still holds the gates of towns like Ad-Nostra. Fewer people believe it can hold anything else."},
+ {title:'President Darius Ancin',tag:'Head of State · elected 2123 AD',
+  text:"Darius Ancin won the presidency of the Human Federation of Sol in 2123 AD by a landslide.\n\nHe ran on one idea: that the decline was a choice, not a fate, and that the Federation could still be the thing it was founded to be. Voters who had stopped voting turned out for him. Provinces that had stopped answering New London's letters sent delegates to his swearing-in.\n\nAs President he is head of state. He presides over the House of Commons and speaks for the Federation to its own people and to anyone else who is listening. The running of the government he leaves, as the Federation's founders intended, to the Head of Government.\n\nIt has been a year. The landslide is still the thing people mention first."},
+ {title:'Thomas Hawthorne',tag:'Head of Government',
+  text:"Thomas Hawthorne is the Federation's Head of Government. He serves under President Ancin, runs the government day to day, and holds the Federation's armed forces, Terra Imperia command among them.\n\nHe was sixteen in 2090, the year Sector 9 fell, and the man who trained him that year was a sergeant named Orion Mascar. He still talks about it. He talks about it more than Orion does.\n\nHis orders are short, his patience is shorter, and his generals are loyal to him first. In New London some people find that reassuring."},
+ {title:'Terra Imperia command',tag:'Armed forces · Human Federation of Sol',
+  text:"Terra Imperia command is a military command of the Human Federation of Sol, answering to the Head of Government, Thomas Hawthorne. Its soldiers wear black and crimson, and its camps go up behind black walls in a day.\n\nIts generals include Croxian Mascar and Malia de Toro. In the summer of 2124 a Terra Imperia garrison is camped outside Ad-Nostra, on the East African coast, with orders to hold the coast and keep the town on the Federation's side.\n\nInside the town's gate the peace belongs to the Federation Guard. Outside it, the savanna belongs to the patrols."},
+ {title:'The Third World War',tag:'2080 AD – 2095 AD',
+  text:"Fifteen years. It ended in 2095 AD, and the Human Federation of Sol was built out of what was left.\n\nThe war is in everything here if you look: the bunkers on the savanna, the tanks rusting in the Iron Graveyard, a watering hole that had four elephants left in 2090 and has more than two hundred now. In the families too: Orion Mascar lost an eye at Dover in 2090 to a soldier named Talina Alvarez, and later married her.\n\nMost people who fought in it do not talk about it. The ones who do tend to talk about it to the wrong people."},
+ {title:'Ad-Nostra',tag:'Harbour town · East Africa',
+  text:"A harbour town on the East African coast. Before the war it had another name. The people who rebuilt it called it Ad-Nostra, and nobody has called it anything else since.\n\nIt is a Federation port. The Federation Guard holds the east gate, and there is no fighting inside. There is a main street from the gate to the quay, a market square under an old signal tower and a baobab, the Harbour Office, the Clinic, General Supplies, and the Salt Lantern, where the coffee is strong and nobody asks where you fought.\n\nOut beyond the gate, the savanna starts, and so do the farms."},
+];
+
 /* ================= wildlife ================= */
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 const zebraTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#f1ece2';g.fillRect(0,0,w,h);g.fillStyle='#16140f';for(let x=0;x<w;x+=14){g.beginPath();g.moveTo(x,0);for(let y=0;y<=h;y+=8)g.lineTo(x+Math.sin(y*.09+x)*3,y);for(let y=h;y>=0;y-=8)g.lineTo(x+6+Math.sin(y*.09+x)*3,y);g.fill();}});
@@ -1177,6 +1196,8 @@ function toggleJournal(){if(!started)return;const j=$('journal');if(j.hidden){re
 $('jClose').onclick=toggleJournal;$('bJournal').onclick=toggleJournal;
 function renderJournal(){const ul=$('jLogs');ul.innerHTML='';LOGS.forEach((l,i)=>{const li=document.createElement('li');const n=document.createElement('i');n.textContent=String(i+1).padStart(2,'0');li.appendChild(n);
   if(save.logs.includes(l.id)){const b=document.createElement('button');b.textContent=l.title;b.onclick=()=>{$('journal').hidden=true;openLog(l);};li.appendChild(b);}else{li.className='no';li.appendChild(document.createTextNode('Place not yet visited'));}ul.appendChild(li);});
+ const uc=$('jCodex');uc.innerHTML='';CODEX.forEach(c=>{const li=document.createElement('li');const b=document.createElement('button');b.textContent=c.title;
+  b.onclick=()=>{$('journal').hidden=true;openLog({speaker:'Codex',date:c.tag,title:c.title,text:c.text});};li.appendChild(b);uc.appendChild(li);});
  const us=$('jSpecies');us.innerHTML='';for(const k in SPECIES){const li=document.createElement('li');const got=save.species.includes(k);if(!got)li.className='no';li.textContent=got?SPECIES[k].name:'Unscanned';us.appendChild(li);}}
 function updateStats(){$('sLogs').textContent=`${save.logs.length}/${LOGS.length}`;$('sSpecies').textContent=`${save.species.length}/${Object.keys(SPECIES).length}`;}
 
