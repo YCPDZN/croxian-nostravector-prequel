@@ -149,6 +149,7 @@ body.touch #talk .opts i{display:none}
 #journal li{font-size:14px;display:flex;gap:10px;align-items:baseline;min-height:30px;padding:4px 0;border-bottom:1px solid rgba(243,233,214,.06)}
 #journal li button{background:none;border:0;padding:0;text-align:left;color:var(--bone);text-decoration:underline;text-decoration-color:rgba(95,227,232,.5);text-underline-offset:3px}
 #journal li.no{color:var(--bone-3)}
+#journal .codex{margin:0 0 14px}#journal .codex ul{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:18px}
 #journal li i{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--bone-3);min-width:2.5em}
 /* ---------- pause + save/load menus ---------- */
 .overlay{position:fixed;inset:0;z-index:25;display:flex;overflow-y:auto;overscroll-behavior:contain;
@@ -294,9 +295,9 @@ body.touch .ib{min-width:42px;min-height:42px;justify-content:center;padding:8px
     <h1>CROXIAN</h1>
     <div class="sub">A <b>Nostravector</b> prequel</div>
     <div class="cast">
-      <div class="me"><b>Croxian Mascar</b><em>You · General, Terra Imperia</em><span>A general under Thomas Hawthorne. Born in Kaliningrad in 2094, raised in England. This summer your garrison is camped outside Ad-Nostra.</span></div>
+      <div class="me"><b>Croxian Mascar</b><em>You · General, Terra Imperia command</em><span>A general of the Human Federation of Sol, under its Prime Minister, Thomas Hawthorne. Born in Kaliningrad in 2094, raised in England. This summer your garrison is camped outside Ad-Nostra.</span></div>
       <div><b>Orion Mascar</b><em>Your father · b. 2069</em><span>A veteran of the Third World War (2080–2095), where he trained a teenage Thomas Hawthorne. He lives on the edge of Ad-Nostra. You haven't spoken in years.</span></div>
-      <div><b>Malia de Toro</b><em>General · b. 2096, Spain</em><span>Your partner, and the one person you never lie to. She writes the patrol rosters.</span></div>
+      <div><b>Malia de Toro</b><em>General · b. 2096, Spain</em><span>A fellow general of Terra Imperia, exacting and dry. She writes the patrol rosters, and today she has put you on the east road.</span></div>
       <div><b>Talina Mascar</b><em>Your mother · née Alvarez</em><span>British-Spanish. She was the one who took Orion's eye.</span></div>
     </div>
     <div class="row">
@@ -313,7 +314,7 @@ body.touch .ib{min-width:42px;min-height:42px;justify-content:center;padding:8px
   <div id="tlwrap">
     <div class="tl panel"><div id="place">Terra Imperia Encampment</div><div id="obj"></div></div>
     <div class="stats panel">
-      <div class="stat"><span>Echoes</span><b class="mono" id="sLogs">0/10</b></div>
+      <div class="stat"><span>Notes</span><b class="mono" id="sLogs">0/10</b></div>
       <div class="stat"><span>Species</span><b class="mono" id="sSpecies">0/6</b></div>
       <div class="stat"><span>Time</span><b class="mono" id="clock">16:40</b></div>
     </div>
@@ -357,9 +358,10 @@ body.touch .ib{min-width:42px;min-height:42px;justify-content:center;padding:8px
   <div class="meta">Field journal · Croxian Mascar</div>
   <h2 id="jTitle">The Savanna Record</h2>
   <div class="cols">
-    <div><h3>Echoes recovered</h3><ul id="jLogs"></ul></div>
+    <div><h3>Field notes</h3><ul id="jLogs"></ul></div>
     <div><h3>Wildlife scanned</h3><ul id="jSpecies"></ul></div>
   </div>
+  <div class="codex"><h3>Codex · the world in 2124</h3><ul id="jCodex"></ul></div>
   <div class="row"><button class="btn" id="jClose">Close</button><span class="hint">J / Esc</span></div>
 </div>
 
@@ -576,6 +578,16 @@ function add(parent,geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0,shadow=true){const m=new 
 function site(k){const g=new THREE.Group();g.position.set(L[k].x,L[k].h,L[k].z);scene.add(g);return g;}
 const nearSite=(x,z,pad)=>{if(inTown(x,z,pad+12)||x<TOWN.coast+24)return true;for(const k in L){const p=L[k];if(p.rect)continue;const r=(p.flat||WATER_R)+pad;if(Math.hypot(x-p.x,z-p.z)<r)return true;}return Math.hypot(x-L.kopje.x,z-L.kopje.z)<34+pad;};
 
+/* ---- the cart track: Nico's cart road, from the Watering Hole's north shore up to the farm gate ----
+   The objective never points at the farm: you find the tracks at the water and follow them. */
+const TRACK=[];
+{const a={x:L.water.x+6,z:L.water.z+WATER_R+1},b={x:L.farm.x-15,z:L.farm.z},n=48;
+ for(let i=0;i<=n;i++){const t=i/n,bow=Math.sin(t*Math.PI);TRACK.push({x:lerp(a.x,b.x,t)-bow*16+Math.sin(t*11)*2.4*bow,z:lerp(a.z,b.z,t)+Math.sin(t*7)*1.5*bow});}
+ TRACK.push({x:L.farm.x-11,z:L.farm.z+.3},{x:L.farm.x-7,z:L.farm.z+.2});}
+// distance to the track, and how far along it (0 at the water, 1 at the farm door)
+function trackNear(x,z){let bd=1e9,bt=0;for(let i=0;i<TRACK.length-1;i++){const p=TRACK[i],q=TRACK[i+1],dx=q.x-p.x,dz=q.z-p.z,l2=dx*dx+dz*dz;
+ const u=clamp(((x-p.x)*dx+(z-p.z)*dz)/l2,0,1),d=Math.hypot(x-p.x-dx*u,z-p.z-dz*u);if(d<bd){bd=d;bt=(i+u)/(TRACK.length-1);}}return {d:bd,t:bt};}
+
 /* ================= vegetation ================= */
 const grassU={uTime:uTimeG};
 // Terrain height (R) and grass density (G) baked to a texture at the terrain's own vertex grid, plus the ground colour,
@@ -588,6 +600,7 @@ const RG=rng(4242);
  const tc=tGeo.attributes.color,tp=tGeo.attributes.position;
  for(let i=0;i<tp.count;i++){const x=tp.getX(i),z=tp.getZ(i),gi=Math.round((x+SIZE/2)/SIZE*SEG),gj=Math.round((z+SIZE/2)/SIZE*SEG),k=(gj*N+gi)*4;
   let m=1;if(Math.hypot(x-L.water.x,z-L.water.z)<WATER_R*1.02||inTown(x,z,5)||x<TOWN.coast+10||Math.hypot(x-L.camp.x,z-L.camp.z)<28.5||Math.hypot(x-L.house.x,z-L.house.z)<11||Math.hypot(x-L.farm.x,z-L.farm.z)<7.5||Math.hypot(x,z)>EDGE+30)m=0;
+  if(Math.abs(x-L.farm.x+40)<70&&z>L.water.z&&z<L.farm.z+20)m*=smooth(.6,3.4,trackNear(x,z).d);
   const dens=fbm(x*.03+7,z*.03);m*=clamp(.25+dens*1.25,0,1);
   hd[k]=toH(tp.getY(i));hd[k+1]=toH(m);hd[k+2]=0;hd[k+3]=toH(1);
   cd[k]=clamp(tc.getX(i)*255,0,255);cd[k+1]=clamp(tc.getY(i)*255,0,255);cd[k+2]=clamp(tc.getZ(i)*255,0,255);cd[k+3]=255;}
@@ -775,6 +788,43 @@ const campBanners=[];
  add(g,new THREE.BoxGeometry(2.2,.5,1.3),trim,6.5,.9,4);for(const z of [3.3,4.7])add(g,new THREE.CylinderGeometry(.45,.45,.08,12),fence,6.5,.45,z,Math.PI/2);
  for(let r=0;r<5;r++)for(let k=0;k<9;k++)add(g,new THREE.ConeGeometry(.22,.7,5),std(0x6f8a3a,.9),-3+k*.9,.35,-6.2-r*.9,0,0,0,false);
  colliders.push({x:L.farm.x,z:L.farm.z,r:5.6},{x:L.farm.x+3.6,z:L.farm.z-4.6,r:1});}
+// a painted board by the gate
+{const g=site('farm');const post=std(0x5a3f26,.95);add(g,new THREE.CylinderGeometry(.09,.1,1.9,6),post,-13.8,.95,-3.6);
+ const board=canvasTex(256,128,(c,w,h)=>{c.fillStyle='#c9b48a';c.fillRect(0,0,w,h);c.strokeStyle='#5a3f26';c.lineWidth=8;c.strokeRect(4,4,w-8,h-8);
+  c.fillStyle='#3a2a1a';c.font='bold 30px Georgia,serif';c.textAlign='center';c.fillText('ASK,',w/2,52);c.fillText("DON'T TAKE",w/2,92);});
+ const m=add(g,new THREE.BoxGeometry(.06,.7,1.3),[post,post,post,post,post,post],-13.8,1.55,-3.6);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(1.24,.64),new THREE.MeshStandardMaterial({map:board,roughness:.9}));face.position.set(-13.84,1.55,-3.6);face.rotation.y=-Math.PI/2;g.add(face);
+ colliders.push({x:L.farm.x-13.8,z:L.farm.z-3.6,r:.3});}
+// the ruts: two wheel lines and the worn ground between them, laid over the terrain from the water to the farm door
+{const pts=[];for(let i=0;i<TRACK.length-1;i++){const p=TRACK[i],q=TRACK[i+1],n=Math.max(1,Math.ceil(Math.hypot(q.x-p.x,q.z-p.z)/1.2));for(let k=0;k<n;k++)pts.push({x:lerp(p.x,q.x,k/n),z:lerp(p.z,q.z,k/n)});}
+ pts.push(TRACK[TRACK.length-1]);
+ const ribbon=(off,w,y)=>{const pos=[],idx=[];pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l;
+   for(const s of [-1,1]){const x=p.x+nx*(off+s*w/2),z=p.z+nz*(off+s*w/2);pos.push(x,heightAt(x,z)+y,z);}
+   if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k);}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;};
+ const po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2};
+ for(const [geo,col] of [[ribbon(0,2.6,.05),0x9c7b52],[ribbon(-.72,.3,.07),0x5e4429],[ribbon(.72,.3,.07),0x5e4429]]){
+  const m=new THREE.Mesh(geo,std(col,1,0,{...po,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m);}}
+
+// Nico, out in the crop rows behind the farmhouse. Her model (Nostravector's own) is loaded with the cast below;
+// this simple figure only stands in if it can't be loaded.
+const NICO={x:L.farm.x-4.8,z:L.farm.z-8,yaw:Math.PI/2,obj:null,rig:{}};
+colliders.push({x:NICO.x,z:NICO.z,r:.45});
+function nicoFallback(){const w=new THREE.Group(),skin=std(0x7a4c30,.8),shirt=std(0xb9763c,.9),trou=std(0x46525c,.95),boot=std(0x2a2018,.9),straw=std(0xd8b56e,1),tool=std(0x6b4a2c,.9);
+ const r=NICO.rig;const limb=(x,y,mat,len,th)=>{const p=new THREE.Group();p.position.set(x,y,0);w.add(p);add(p,new THREE.BoxGeometry(th,len,th),mat,0,-len/2,0);return p;};
+ r.lLeg=limb(-.13,.92,trou,.9,.19);r.rLeg=limb(.13,.92,trou,.9,.19);for(const l of [r.lLeg,r.rLeg])add(l,new THREE.BoxGeometry(.22,.12,.32),boot,0,-.86,.05);
+ r.body=new THREE.Group();w.add(r.body);add(r.body,new THREE.BoxGeometry(.5,.62,.28),shirt,0,1.23,0);
+ add(r.body,new THREE.SphereGeometry(.15,12,10),skin,0,1.7,0);add(r.body,new THREE.CylinderGeometry(.08,.09,.1,8),skin,0,1.57,0);
+ add(r.body,new THREE.CylinderGeometry(.36,.38,.03,18),straw,0,1.82,0);add(r.body,new THREE.CylinderGeometry(.15,.18,.16,12),straw,0,1.9,0);add(r.body,new THREE.CylinderGeometry(.185,.185,.035,12),std(0x7d2f22,.9),0,1.84,0);
+ r.lArm=new THREE.Group();r.lArm.position.set(-.31,1.5,0);r.body.add(r.lArm);add(r.lArm,new THREE.BoxGeometry(.14,.58,.14),shirt,0,-.29,0);add(r.lArm,new THREE.BoxGeometry(.12,.12,.12),skin,0,-.62,0);
+ r.rArm=new THREE.Group();r.rArm.position.set(.31,1.5,0);r.body.add(r.rArm);add(r.rArm,new THREE.BoxGeometry(.14,.58,.14),shirt,0,-.29,0);add(r.rArm,new THREE.BoxGeometry(.12,.12,.12),skin,0,-.62,0);
+ r.hoe=new THREE.Group();r.hoe.position.set(0,-.62,0);r.rArm.add(r.hoe);add(r.hoe,new THREE.CylinderGeometry(.025,.025,1.5,6),tool,0,0,.3,Math.PI/2*.85);add(r.hoe,new THREE.BoxGeometry(.24,.04,.16),std(0x6f7478,.5,.6),0,-.05,1.04);
+ w.position.set(NICO.x,heightAt(NICO.x,NICO.z),NICO.z);w.rotation.y=NICO.yaw;scene.add(w);NICO.obj=w;
+ anim.push((t,dt)=>{const d=Math.hypot(P.x-NICO.x,P.z-NICO.z),near=d<10;
+  NICO.yaw+=angDiff(NICO.yaw,near?Math.atan2(P.x-NICO.x,P.z-NICO.z):Math.PI/2)*Math.min(1,dt*(near?2.2:.8));w.rotation.y=NICO.yaw;
+  // hoeing when alone; stands up, hoe grounded, once someone comes close
+  const k=near?0:1,sw=Math.sin(t*2.2);r.body.rotation.x=lerp(r.body.rotation.x,k*(.22+sw*.08),Math.min(1,dt*4));
+  r.rArm.rotation.x=lerp(r.rArm.rotation.x,k?-.9-sw*.45:-.25,Math.min(1,dt*4));r.lArm.rotation.x=lerp(r.lArm.rotation.x,k?-.8-sw*.4:.05,Math.min(1,dt*4));});}
 
 /* ---- Ad-Nostra: the harbour town (after buildTown() in Nostravector Remastered, canonical coordinates inside the group) ----
    A flat-roofed coastal town: one main street from the east gate down to the quay, a market square with an old
@@ -951,36 +1001,49 @@ const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3,10,1),std(0x2f4f8f,.9,
  anim.push(t=>{const p=flag.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+1.1;p.setZ(i,Math.sin(t*4-x*2.2)*.18*x);}p.needsUpdate=true;});
  colliders.push({x:L.outpost.x,z:L.outpost.z,r:5.5},{x:L.outpost.x+10,z:L.outpost.z-5,r:1.8});}
 
-/* ================= echoes (story) ================= */
+/* ================= field notes (story) =================
+   Each place on the map has a note: you get it the first time you reach the place, and read it in the journal (J).
+   Nothing to pick up. The patrol (see PATROL below) is what moves the story. */
 const LOGS=[
- {id:'camp',at:'camp',ox:Math.sin(CAMP_GATE)*7,oz:Math.cos(CAMP_GATE)*7,speaker:'Thomas Hawthorne',date:'Orders · summer 2124',title:'Orders from the top',
-  text:"General Mascar.\n\nTerra Imperia's garrison will camp outside Ad-Nostra until the end of the summer. Keep the patrols tight and the town on our side. The Federation Guard holds the gate; we stay on our side of it.\n\nYour father taught me everything I know about holding ground. I was sixteen. Don't make me tell him you lost yours.\n\n— T. Hawthorne"},
- {id:'town',at:'town',ox:6,oz:6,speaker:'Orion Mascar',date:'Recorded · years ago',title:'A town with another name',
+ {id:'camp',at:'camp',speaker:'Thomas Hawthorne, Prime Minister',date:'Orders · summer 2124',title:'Orders from the top',
+  text:"General Mascar.\n\nTerra Imperia's garrison will camp outside Ad-Nostra until the end of the summer. President Ancin wants this coast quiet, so keep the patrols tight and the town on our side. The Federation Guard holds the gate; we stay on our side of it.\n\nYour father taught me everything I know about holding ground. I was sixteen. Don't make me tell him you lost yours.\n\n— T. Hawthorne\nPrime Minister, Human Federation of Sol"},
+ {id:'town',at:'town',speaker:'Orion Mascar',date:'Recorded · years ago',title:'A town with another name',
   text:"Found a house on the edge of a harbour town. Before the war it had another name. The people who rebuilt it called it Ad-Nostra, and nobody's called it anything else since.\n\nStrong coffee at the Salt Lantern. Federation Guard on the gate. Nobody asks where you fought.\n\nCrox won't come. I told him not to join up. He joined up. Fair enough."},
- {id:'water',at:'water',ox:-24,oz:20,speaker:'KESTREL-7 ranger drone',date:'Survey log · 2124',title:'Water table report',
-  text:"Watering hole restored: 2119.\nElephant count, this basin: 212. Count in 2090: 4.\n\nNote appended by O. Mascar: \"We broke this place in the war. Took thirty years to put it back. If my boy ever comes this way, tell him the elephants came back first.\""},
- {id:'bunker',at:'bunker',ox:-2,oz:9,speaker:'Sgt. Orion Mascar',date:'Field recording · 2090',title:'Sector 9',
+ {id:'water',at:'water',speaker:'KESTREL-7 ranger drone',date:'Survey log · 2124',title:'Water table report',
+  text:"Watering hole restored: 2119.\nElephant count, this basin: 212. Count in 2090: 4.\n\nNote appended by O. Mascar: \"We broke this place in the war. Took thirty years to put it back. If my boy ever comes this way, tell him the elephants came back first.\"\n\n06:10 today: a cart at the north shore, filling barrels. One axle, one ox. Departed north. Origin: not on Terra Imperia maps."},
+ {id:'bunker',at:'bunker',speaker:'Sgt. Orion Mascar',date:'Field recording · 2090',title:'Sector 9',
   text:"Sector 9 is gone. Radio's dead. It's just me and Hawthorne now, and Thomas is sixteen and still asks questions faster than I can answer them.\n\nThey say a woman went through our line with a knife and a grin. Sounded Spanish on the comms, swore in English.\n\nIf I find her, I'll— well. I'll find her."},
- {id:'grave',at:'grave',ox:2,oz:-2,speaker:'Sgt. Orion Mascar',date:'Field recording · 2090',title:'She found me first',
+ {id:'grave',at:'grave',speaker:'Sgt. Orion Mascar',date:'Field recording · 2090',title:'She found me first',
   text:"She found me first. Dover, under a tank like these, with the sea wall at our backs.\n\nLeft eye's gone. She could have finished it. She didn't. She tore her own sleeve to stitch me up and asked my name like we were at a dinner party. Thomas came running with his rifle up and she told him to put it down and hold the torch.\n\nTalina Alvarez. Her name is Talina Alvarez."},
- {id:'baobab',at:'baobab',ox:0,oz:5.5,speaker:'Talina Mascar',date:'Carved · 2096',title:'O.M. + T.A.',
+ {id:'baobab',at:'baobab',speaker:'Talina Mascar',date:'Carved · 2096',title:'O.M. + T.A.',
   text:"The war is over. Fifteen years of it. We came down this coast once, before we took Crox home to England. He was two and loud the whole way.\n\nWe carved our initials into this tree because it's two thousand years old and it'll outlast both our armies. Thomas wanted his on there too. Orion told him to find his own tree.\n\nHe says he only needs one eye to look at me. I tell him that's lucky, since I'm the reason he's only got one."},
- {id:'kopje',at:'kopje',ox:26,oz:6,speaker:'General Malia de Toro',date:'Patrol roster · summer 2124',title:'East sector',
-  text:"Patrol, east sector: lions at the kopje again. The General ordered the squad not to shoot. Logged.\n\nThe General has also put himself on the farmhouse road. Again. Every night this week.\n\nI've written him down where he's meant to be.\n\n— M. de Toro"},
- {id:'outpost',at:'outpost',ox:-6,oz:-8,speaker:'HFOS Coastal Command',date:'Notice · summer 2124',title:'To the people of Ad-Nostra',
+ {id:'kopje',at:'kopje',speaker:'General Malia de Toro',date:'Patrol roster · summer 2124',title:'East sector',
+  text:"Patrol, east sector: lions at the kopje again. General Mascar ordered the squad not to shoot. Logged.\n\nGeneral Mascar has asked that I stop adding remarks to the rosters. Also logged.\n\n— M. de Toro"},
+ {id:'outpost',at:'outpost',speaker:'HFOS Coastal Command',date:'Notice · summer 2124',title:'To the people of Ad-Nostra',
   text:"A Terra Imperia garrison under General C. Mascar will camp east of the town through the summer.\n\nThe Federation Guard keeps the peace inside the gate, as always. Soldiers are welcome at the market and at the Salt Lantern.\n\nNo fighting inside."},
- {id:'farm',at:'farm',ox:-14,oz:2,speaker:'Nico',date:'A note on the gatepost',title:'Thursdays',
-  text:"Daniel takes the cart into Ad-Nostra on Thursdays. Market, harbour, the long way home.\n\nIf a general happened to be passing on patrol, there'd be coffee.\n\n— N."},
- {id:'house',at:'house',ox:13,oz:0,last:true,speaker:'Croxian Mascar',date:'Summer 2124 · night',title:"Your father's porch",
+ {id:'farm',at:'farm',speaker:'A board by the farm gate',date:'Summer 2124',title:"Ask, don't take",
+  text:"The tracks end at a fence and a hand-painted board: ASK, DON'T TAKE.\n\nUnder it, in chalk:\n\nDaniel's in Ad-Nostra till Thursday. Pump's broken, so the water comes from the watering hole now, one barrel at a time. If you've come to shoot something, keep walking.\n\n— N.\n\nBehind the farmhouse, a woman in a long dark coat stands in the crop rows. She has already seen you."},
+ {id:'house',at:'house',speaker:'Croxian Mascar',date:'Summer 2124',title:"Your father's porch",
   text:"The light's on. He's in the chair on the porch, one eye on the road, the way he always sat.\n\nHe'll tell anyone in Ad-Nostra that his boy is a fine soldier. He just won't say it to you. You haven't said anything to him either. Not in years.\n\nYou could walk up the steps.\n\nHe has already seen you. He hasn't looked away."},
 ];
-const echoMat=std(0x062226,.2,.3,{emissive:0x5fe3e8,emissiveIntensity:2.5});
-const beamMat=new THREE.MeshBasicMaterial({color:0x5fe3e8,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false});
-for(const l of LOGS){const x=L[l.at].x+l.ox,z=L[l.at].z+l.oz;l.x=x;l.z=z;l.y=heightAt(x,z);
- const g=new THREE.Group();g.position.set(x,l.y,z);scene.add(g);
- const core=add(g,new THREE.OctahedronGeometry(.42),echoMat,0,1.4,0,0,0,0,false);const ring=add(g,new THREE.TorusGeometry(.75,.03,6,32),echoMat,0,1.4,0,Math.PI/2,0,0,false);
- const beam=add(g,new THREE.CylinderGeometry(.08,.08,90,6,1,true),beamMat,0,45,0,0,0,0,false);
- l.obj=g;anim.push(t=>{core.rotation.y=t*1.5;core.position.y=1.4+Math.sin(t*2+x)*.15;ring.rotation.x=Math.PI/2+Math.sin(t)*.4;ring.rotation.y=t*.7;});}
+for(const l of LOGS){l.x=L[l.at].x;l.z=L[l.at].z;}
+
+/* ================= codex (lore) =================
+   Background reading in the journal: open from the start, nothing to unlock. */
+const CODEX=[
+ {title:'The Human Federation of Sol',tag:'Government · founded 2095 AD',
+  text:"The Human Federation of Sol was founded in 2095 AD, after the Third World War, out of the governments that were still standing. One flag for humanity. One parliament, in the House of Commons at New London. One promise: never again.\n\nIt kept the promise about the war. It has struggled with almost everything else.\n\nThe decline began almost at once. The rebuilding money ran out before the rebuilding did. Provinces that had joined in desperation stopped answering letters once the desperation passed. Every decade the Federation has collected less and promised more, and the distance between New London and the places it governs has grown.\n\nBy 2124 the Federation still holds the gates of towns like Ad-Nostra. Fewer people believe it can hold anything else."},
+ {title:'President Darius Ancin',tag:'Head of State · elected 2123 AD',
+  text:"Darius Ancin won the presidency of the Human Federation of Sol in 2123 AD by a landslide.\n\nHe ran on one idea: that the decline was a choice, not a fate, and that the Federation could still be the thing it was founded to be. Voters who had stopped voting turned out for him. Provinces that had stopped answering New London's letters sent delegates to his swearing-in.\n\nAs President he is head of state. He presides over the House of Commons and speaks for the Federation to its own people and to anyone else who is listening. The running of the government he leaves, as the Federation's founders intended, to the Prime Minister.\n\nIt has been a year. The landslide is still the thing people mention first."},
+ {title:'Thomas Hawthorne',tag:'Prime Minister · Human Federation of Sol',
+  text:"Thomas Hawthorne is the Federation's Prime Minister, its head of government. He serves under President Ancin, runs the government day to day, and holds the Federation's armed forces, Terra Imperia command among them.\n\nHe was sixteen in 2090, the year Sector 9 fell, and the man who trained him that year was a sergeant named Orion Mascar. He still talks about it. He talks about it more than Orion does.\n\nHis orders are short, his patience is shorter, and his generals are loyal to him first. In New London some people find that reassuring."},
+ {title:'Terra Imperia command',tag:'Armed forces · Human Federation of Sol',
+  text:"Terra Imperia command is a military command of the Human Federation of Sol, answering to the Prime Minister, Thomas Hawthorne. Its soldiers wear black and crimson, and its camps go up behind black walls in a day.\n\nIts generals include Croxian Mascar and Malia de Toro. In the summer of 2124 a Terra Imperia garrison is camped outside Ad-Nostra, on the East African coast, with orders to hold the coast and keep the town on the Federation's side.\n\nInside the town's gate the peace belongs to the Federation Guard. Outside it, the savanna belongs to the patrols."},
+ {title:'The Third World War',tag:'2080 AD – 2095 AD',
+  text:"Fifteen years. It ended in 2095 AD, and the Human Federation of Sol was built out of what was left.\n\nThe war is in everything here if you look: the bunkers on the savanna, the tanks rusting in the Iron Graveyard, a watering hole that had four elephants left in 2090 and has more than two hundred now. In the families too: Orion Mascar lost an eye at Dover in 2090 to a soldier named Talina Alvarez, and later married her.\n\nMost people who fought in it do not talk about it. The ones who do tend to talk about it to the wrong people."},
+ {title:'Ad-Nostra',tag:'Harbour town · East Africa',
+  text:"A harbour town on the East African coast. Before the war it had another name. The people who rebuilt it called it Ad-Nostra, and nobody has called it anything else since.\n\nIt is a Federation port. The Federation Guard holds the east gate, and there is no fighting inside. There is a main street from the gate to the quay, a market square under an old signal tower and a baobab, the Harbour Office, the Clinic, General Supplies, and the Salt Lantern, where the coffee is strong and nobody asks where you fought.\n\nOut beyond the gate, the savanna starts, and so do the farms."},
+];
 
 /* ================= wildlife ================= */
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
@@ -1064,7 +1127,7 @@ const save={logs:[],species:[],seen:[]};
 // The game never saves on its own: progress is kept only in Slots 1–3, when you choose to save.
 // Index 0 is the autosave older versions wrote; it is offered in Load (and can be deleted) only if one is still there.
 const SLOT_KEYS=['croxian-save-v3','croxian-slot-1','croxian-slot-2','croxian-slot-3'],SLOT_NAMES=['Old autosave','Slot 1','Slot 2','Slot 3'];
-const SAVE_FLAGS=['talkedOrion','orionWarm','talkedMalia'];
+const SAVE_FLAGS=['talkedOrion','orionWarm','talkedMalia','briefed','foundTracks','talkedNico','metNico','reported'];
 function snapshot(){return {v:2,logs:[...save.logs],species:[...save.species],seen:[...save.seen],...Object.fromEntries(SAVE_FLAGS.map(k=>[k,!!save[k]])),
  p:{x:+P.x.toFixed(2),z:+P.z.toFixed(2)},yaw:+P.yaw.toFixed(3),t:gameTime,place:lastPlace||'Terra Imperia Encampment',savedAt:Date.now()};}
 function readSlot(i){try{const s=JSON.parse(localStorage.getItem(SLOT_KEYS[i])||'null');return s&&Array.isArray(s.logs)?s:null;}catch(e){return null;}}
@@ -1126,15 +1189,15 @@ function jump(){if(P.ground&&!paused){P.vy=7.2;P.ground=false;sfx('jump');}}
 function toast(kind,label,text,ms=3600){const d=document.createElement('div');d.className='toast '+(kind||'');d.innerHTML=`<small></small><span></span>`;d.firstChild.textContent=label;d.lastChild.textContent=text;
  $('toasts').appendChild(d);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),ms);}
 function openLog(l){paused=true;try{document.exitPointerLock();}catch(e){}$('logMeta').textContent=`${l.speaker} · ${l.date}`;$('logTitle').textContent=l.title;$('logText').textContent=l.text;$('logcard').hidden=false;$('journal').hidden=true;$('logClose').focus();}
-let endingShown=false;
-function closeLog(){$('logcard').hidden=true;paused=false;canvas.focus?.();
- if(save.logs.length===LOGS.length&&!endingShown){endingShown=true;setTimeout(()=>toast('cy','All echoes recovered','Walk back to camp, General. The savanna is yours to patrol.',7000),400);}
- else if(lastReady()&&!save.logs.includes('house')&&!endingShown){setTimeout(()=>toast('cy','One last place',"Your father's porch light is on, on the edge of Ad-Nostra.",6000),400);}}
+let afterLog=null;
+function closeLog(){$('logcard').hidden=true;paused=false;canvas.focus?.();if(afterLog){const f=afterLog;afterLog=null;setTimeout(f,300);}}
 $('logClose').onclick=closeLog;
 function toggleJournal(){if(!started)return;const j=$('journal');if(j.hidden){renderJournal();markGfx();j.hidden=false;$('logcard').hidden=true;paused=true;try{document.exitPointerLock();}catch(e){}$('jClose').focus();}else{j.hidden=true;paused=false;}}
 $('jClose').onclick=toggleJournal;$('bJournal').onclick=toggleJournal;
 function renderJournal(){const ul=$('jLogs');ul.innerHTML='';LOGS.forEach((l,i)=>{const li=document.createElement('li');const n=document.createElement('i');n.textContent=String(i+1).padStart(2,'0');li.appendChild(n);
-  if(save.logs.includes(l.id)){const b=document.createElement('button');b.textContent=l.title;b.onclick=()=>{$('journal').hidden=true;openLog(l);};li.appendChild(b);}else{li.className='no';li.appendChild(document.createTextNode('Signal not yet found'));}ul.appendChild(li);});
+  if(save.logs.includes(l.id)){const b=document.createElement('button');b.textContent=l.title;b.onclick=()=>{$('journal').hidden=true;openLog(l);};li.appendChild(b);}else{li.className='no';li.appendChild(document.createTextNode('Place not yet visited'));}ul.appendChild(li);});
+ const uc=$('jCodex');uc.innerHTML='';CODEX.forEach(c=>{const li=document.createElement('li');const b=document.createElement('button');b.textContent=c.title;
+  b.onclick=()=>{$('journal').hidden=true;openLog({speaker:'Codex',date:c.tag,title:c.title,text:c.text});};li.appendChild(b);uc.appendChild(li);});
  const us=$('jSpecies');us.innerHTML='';for(const k in SPECIES){const li=document.createElement('li');const got=save.species.includes(k);if(!got)li.className='no';li.textContent=got?SPECIES[k].name:'Unscanned';us.appendChild(li);}}
 function updateStats(){$('sLogs').textContent=`${save.logs.length}/${LOGS.length}`;$('sSpecies').textContent=`${save.species.length}/${Object.keys(SPECIES).length}`;}
 
@@ -1167,7 +1230,8 @@ const nearOrion=()=>orionLoaded&&!paused&&Math.hypot(P.x-ORION_SEAT.x,P.z-ORION_
 const MALIA={x:L.camp.x+Math.sin(CAMP_GATE)*6.2+Math.cos(CAMP_GATE)*4.6,z:L.camp.z+Math.cos(CAMP_GATE)*6.2-Math.sin(CAMP_GATE)*4.6,yaw:CAMP_GATE,obj:null,rig:{}};
 colliders.push({x:MALIA.x,z:MALIA.z,r:.45});
 const nearMalia=()=>MALIA.obj&&!paused&&Math.hypot(P.x-MALIA.x,P.z-MALIA.z)<3.2;
-const talkTarget=()=>nearOrion()?'orion':nearMalia()?'malia':null;
+const nearNico=()=>NICO.obj&&!paused&&Math.hypot(P.x-NICO.x,P.z-NICO.z)<3.2;
+const talkTarget=()=>nearOrion()?'orion':nearMalia()?'malia':nearNico()?'nico':null;
 const BYE=['I should get back to camp.','leave'];
 const TALK={
  first:{t:"Crox.\n\nThought that was a Terra Imperia boot on my step. Didn't think it'd be yours.",o:[['Hello, Dad.','hello'],["I'm here on garrison business.",'business'],['Hawthorne sends his regards.','thomas']]},
@@ -1191,34 +1255,69 @@ const TALK={
  leave:{t:"Go on, then, General. Mind the lions on the east road.",end:true},
 };
 const MBYE=['Carry on, General.','leave'];
+// options can carry a third element: a test, so a choice only shows when it makes sense
+const notMet=()=>!save.metNico,metNotReported=()=>save.metNico&&!save.reported;
 const TALK_M={
- first:{t:"General. You're late. I had you on the 0600 inspection, and you were… somewhere.\n\nShe doesn't look up from the roster. \"Don't tell me where. I'd only have to write it down.\"",o:[['Hello, Malia.','morning'],["What's on the roster today?",'roster'],["Hawthorne's orders came in.",'orders']]},
- again:{t:"General.\n\nA small smile, gone again. \"Need something, or are you hiding from the paperwork?\"",o:[["What's on the roster today?",'roster'],["Hawthorne's orders came in.",'orders'],['About my father…','father'],['Tell me about Spain.','spain'],MBYE]},
- morning:{t:"Hello yourself. There's coffee in the command post.\n\nYou've never let me meet your father, so I can't say whether it's better than his. I'd bet on it, though.",o:[['About my father…','father'],["What's on the roster today?",'roster'],MBYE]},
- roster:{t:"East sector: lions at the kopje, so nobody goes past the baobab without a rifle. North: the old bunker, nothing in it but ghosts. Harbour: the Federation Guard want us outside the gate after dark.\n\nAnd you've put yourself on the farmhouse road. Again.",o:[["It's a quiet road.",'road'],['Change it if you like.','change'],MBYE]},
- road:{t:"It is. That's what worries me.\n\nI've written you down where you're meant to be, Crox. I always do.",o:[['Thank you.','thanks'],MBYE]},
- change:{t:"I won't. You know I won't.\n\nShe marks something on the roster and doesn't show you what.",o:[['Thank you.','thanks'],MBYE]},
- thanks:{t:"Don't thank me. Just come back on time.\n\nMy campaigns run on time, General, and my soldiers come home. That includes you.",o:[['About my father…','father'],['Tell me about Spain.','spain'],MBYE]},
+ first:{t:"General. You're late. Inspection was 0600.\n\nGeneral Malia de Toro doesn't look up from the roster. \"Hawthorne wants the town on our side, so you're on the east road today. KESTREL-7 logged cart tracks at the Watering Hole this morning, heading north. Somebody's farming past the edge of our maps.\"\n\n\"Find them. Introduce yourself. Politely, General. We're guests here.\"",
+  o:[['Why me?','whyme',notMet],["I've already met them. The farmer's called Nico.",'report',metNotReported],["What else is on the roster?",'roster'],["Hawthorne's orders came in.",'orders'],['On my way.','leave']]},
+ again:{t:"General.\n\nShe glances up from the roster. \"Need something, or are you hiding from the paperwork?\"",
+  o:[['I found the farm.','report',metNotReported],['Remind me where I am going.','remind',notMet],["What's on the roster today?",'roster'],["Hawthorne's orders came in.",'orders'],['About my father…','father'],['Tell me about Spain.','spain'],MBYE]},
+ whyme:{t:"\"Because a general on foot with his helmet off says 'we're guests here' better than a squad with rifles does.\"\n\nShe finally looks up. \"And because you've been staring at that horizon all week. Go and look at it properly.\"",o:[["What else is on the roster?",'roster'],['On my way.','leave']]},
+ remind:{t:"\"The Watering Hole, east of camp. KESTREL-7 saw cart tracks on the north shore. Follow them and see who's at the other end.\"\n\nA pause. \"It's a cart, General. It won't be hard to follow.\"",o:[['On my way.','leave']]},
+ roster:{t:"East sector: lions at the kopje, so nobody goes past the baobab without a rifle. North: the old bunker, nothing in it but ghosts. Harbour: the Federation Guard want us outside the gate after dark.\n\nAnd you: the Watering Hole, then wherever those tracks go.",o:[['About my father…','father'],MBYE]},
+ thanks:{t:"Don't thank me. Just come back on time.\n\nMy campaigns run on time, General, and my soldiers come home. Generals included.",o:[['About my father…','father'],['Tell me about Spain.','spain'],MBYE]},
  orders:{t:"I read them before you did. Hold the coast till the end of summer, keep the town on our side, don't embarrass the Federation.\n\nHe mentioned your father again. He always does. It's the only time Hawthorne sounds sixteen.",o:[['About my father…','father'],MBYE]},
- father:{t:"Orion Mascar. Lives on the edge of town, porch facing away from Ad-Nostra. I can see his light from the north tower.\n\nYou could walk over there, you know. It isn't far. I've timed it.",o:[["He won't want to see me.",'wont'],['Maybe.','maybe'],MBYE]},
+ father:{t:"Orion Mascar. Lives on the edge of town, porch facing east. The whole camp knows whose father he is, Crox, even if you never say it.\n\nYou could walk over there, you know. It isn't far.",o:[["He won't want to see me.",'wont'],['Maybe.','maybe'],MBYE]},
  wont:{t:"You've never asked him. You've only assumed.\n\nThat's bad intelligence, General. You'd have my head if a lieutenant brought it to you.",o:[['Maybe.','maybe'],MBYE]},
  maybe:{t:"Maybe is more than you said last month. I'll take it.",o:[['Tell me about Spain.','spain'],MBYE]},
- spain:{t:"Born there in '96, the year after the war ended. The whole country was scaffolding.\n\nYour file says the Mascars were Spanish once, before the Falangists. You never told me that. I had to read it in your file.",o:[["We're fully British now.",'british'],MBYE]},
+ spain:{t:"Born there in '96, the year after the war ended. The whole country was scaffolding.\n\nYour file says the Mascars were Spanish once, before the Falangists. You never mentioned it. I had to read it in your file.",o:[["We're fully British now.",'british'],MBYE]},
  british:{t:"So your father says, I'm sure.\n\nStill. A long time ago, some of you came from my country. I like knowing that.",o:[['About my father…','father'],MBYE]},
+ report:{t:"\"Well?\"\n\nYou tell her: a farm north of the Watering Hole, a broken pump, a board on the gate that says ASK, DON'T TAKE. A farmer called Nico, who knew your father's name before you said it.\n\nMalia writes it down. \"Nico. Farmhouse, north-east of the water.\" She adds a line, then looks up. \"You look like that went better than the roster planned for, General.\"",o:[['It did.','report2'],['Nico has a rule. Ask, don\'t take.','rule']]},
+ rule:{t:"\"Good rule. I'll put it in standing orders.\"\n\nShe means it. She's already writing.",o:[['Thank you.','report2']]},
+ report2:{t:"\"Then I'm putting the farmhouse road on the patrol rotation.\"\n\nA beat. \"Someone has to check on that pump.\"",o:[['Thank you, Malia.','thanks'],MBYE]},
  leave:{t:"Carry on, General.\n\nAnd Crox. Be where I wrote you down.",end:true},
 };
-const NPCS={orion:{tree:TALK,meta:'Orion Mascar · his porch, Ad-Nostra',pos:ORION_SEAT,flag:'talkedOrion',dist:4.2},
- malia:{tree:TALK_M,meta:'General Malia de Toro · Terra Imperia encampment',pos:MALIA,flag:'talkedMalia',dist:3.6}};
+const NBYE=['I should get back to camp.','leave'];
+// Nico: first meeting, out in the crop rows behind the farmhouse
+const TALK_N={
+ first:{t:"The farmer straightens up between the crop rows, one hand shading her eyes. A long dark coat, dust on the boots. Her look goes to the Terra Imperia colours, then to the blade on your back, then to your face, and stays there a moment longer than it needs to.\n\n\"If you're here about the pump, you're a day late. If you're here to tell me to move, you'll have to get in line behind the elephants.\"",
+  o:[['General Croxian Mascar. Terra Imperia command, Human Federation of Sol.','intro'],['I followed your cart tracks from the watering hole.','tracks'],["Nobody's telling you to move.",'move']]},
+ tracks:{t:"\"Followed my tracks.\" A dry look. \"That's either very good soldiering or very bad manners.\"\n\n\"You've got a name, or do I keep calling you soldier?\"",o:[['General Croxian Mascar. Terra Imperia command, Human Federation of Sol.','intro']]},
+ move:{t:"\"Good. I've only had this place a year, and I'm getting attached to it.\"\n\nShe studies you a moment longer, then smiles, quick and crooked. \"Fine. You've got a name, soldier, or should I guess?\"",o:[['General Croxian Mascar. Terra Imperia command, Human Federation of Sol.','intro']]},
+ intro:{t:"\"A general of the whole Federation. Out here on foot, dust to the knees.\" She wipes a hand on her jeans and holds it out over the crop row anyway. \"Nico. This is my farm.\"\n\nThen, slower: \"Mascar. There's an old man on the edge of Ad-Nostra with that name. One eye. Buys eggs off us on Thursdays and tells the whole market his boy's in the army.\"",
+  o:[["That's my father.",'father'],['What do you grow out here?','grow']]},
+ father:{t:"\"Thought so. You stand like him. Like the ground might move.\"\n\nNico folds her arms. \"He's proud of you, you know. Won't shut up about it. Shame he tells the egg seller instead of you.\"",o:[['What do you grow out here?','grow'],["We're camped south-west of here for the summer.",'camp']]},
+ grow:{t:"\"Sorghum, beans, a goat with opinions. Whatever the elephants leave. My husband swears the goat's the real farmer and we just work for her.\" A nod at a trampled corner of the field. \"They came back to the watering hole a few years ago. Glad of it. Less glad when they come for supper.\"",o:[["We're camped south-west of here for the summer.",'camp'],NBYE]},
+ camp:{t:"\"I've seen your lights. The whole savanna has.\"\n\nNico pushes her hair out of her eyes. \"Your people want anything from out here, they ask. They don't take. That's the rule on this road. You'll have seen the board.\"",o:[["That's my rule too.",'rule'],NBYE]},
+ rule:{t:"\"Then we'll get on.\"\n\nSomething eases in Nico's shoulders. \"There's coffee on the stove, if a general drinks coffee with farmers. And the road's open, if you're ever passing on patrol.\"",o:[['I will be.','coffee'],['Show me that pump first.','pump']]},
+ pump:{t:"You spend the better part of an hour on your back in the dust under the water tank, with Nico passing you tools and opinions in roughly equal measure.\n\nThe pump coughs, splutters, then runs.\n\n\"Huh,\" says Nico. \"Useful sort of general.\"",o:[['I will be back.','coffee']]},
+ coffee:{t:"\"Good. Mind the lions at the kopje on your way. They don't care about rank.\"\n\n\"Good luck, General. I'd lend you some of mine, but I'm using it.\"\n\nShe's already back in the rows, but she looks up once more as you reach the gate.",end:true},
+ again:{t:"\"General. Back on my road.\"\n\nNico doesn't sound sorry about it. \"Coffee's on. The goat's in a mood.\"",o:[['What do you grow out here?','grow'],['How is the pump?','pump2'],['You see my father more than I do.','father2'],["What's out here at night?",'stars'],NBYE]},
+ pump2:{t:"\"Running. Your general's fix held.\" A pause. \"That's you. I'm told you're the general.\"",o:[['You see my father more than I do.','father2'],NBYE]},
+ stars:{t:"\"Stars. More than you'd believe, once the camp lights are off.\"\n\nShe points without looking, straight to three of them in a row, low over the porch. \"My grandmother used to show me those. She said they'd still be there whenever I woke up.\"\n\nA small laugh. \"She was right about that, at least.\"",o:[['Thank you, Nico.','leave'],NBYE]},
+ father2:{t:"\"Thursdays. Eggs, and the same story about his boy.\"\n\nNico looks west, toward Ad-Nostra. \"His porch light's on most nights. Just so you know.\"",o:[['Thank you, Nico.','leave'],NBYE]},
+ leave:{t:"\"Go on, then, General. You know where the road is now.\"",end:true},
+};
+const NPCS={orion:{tree:TALK,meta:'Orion Mascar · his porch, Ad-Nostra',pos:ORION_SEAT,flag:'talkedOrion',dist:4.2,head:1.3},
+ malia:{tree:TALK_M,meta:'General Malia de Toro · Terra Imperia encampment',pos:MALIA,flag:'talkedMalia',dist:3.6,head:1.65},
+ nico:{tree:TALK_N,meta:'The farmer · north of the Watering Hole',pos:NICO,flag:'talkedNico',dist:3.6,head:1.65}};
 let talkChoices=[],talkNpc=NPCS.orion;
 function startTalk(id='orion'){const npc=NPCS[id];talkNpc=npc;paused=true;try{document.exitPointerLock();}catch(e){}$('prompt').hidden=true;
  P.spd=0;P.yaw=Math.atan2(npc.pos.x-P.x,npc.pos.z-P.z);camYaw=P.yaw+Math.PI+.55;camPitch=-.08;camDist=npc.dist;
  if(id==='malia')MALIA.yaw=Math.atan2(P.x-MALIA.x,P.z-MALIA.z);
- {const nx=npc.pos.x,nz=npc.pos.z,dx=P.x-nx,dz=P.z-nz,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,gy=heightAt(nx,nz),head=gy+(id==='orion'?1.3:1.65);
+ if(id==='nico')NICO.yaw=Math.atan2(P.x-NICO.x,P.z-NICO.z);
+ {const nx=npc.pos.x,nz=npc.pos.z,dx=P.x-nx,dz=P.z-nz,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,gy=heightAt(nx,nz),head=gy+npc.head;
   talkCam={pos:new THREE.Vector3(nx+ux*(d+2.3)-uz*1.1,head+.55,nz+uz*(d+2.3)+ux*1.1),look:new THREE.Vector3(nx+ux*.3,head-1.05,nz+uz*.3)};}
- $('talkWho').textContent=npc.meta;const k=save[npc.flag]?'again':'first';save[npc.flag]=true;$('talk').hidden=false;showTalk(k);}
+ // Malia always opens with the briefing until she has given it (older saves may have talked to her before there was one)
+ const k=id==='malia'?(save.briefed?'again':'first'):id==='nico'?(save.metNico?'again':'first'):save[npc.flag]?'again':'first';
+ if(id==='malia')save.briefed=true;
+ $('talkWho').textContent=id==='nico'&&save.metNico?'Nico · the farm north of the Watering Hole':npc.meta;
+ save[npc.flag]=true;$('talk').hidden=false;showTalk(k);}
 function showTalk(k){const n=talkNpc.tree[k];$('talkText').textContent=n.t;const box=$('talkOpts');box.innerHTML='';talkChoices=[];
  if(k==='warm'&&!save.orionWarm){save.orionWarm=true;}
- const opts=n.end?[['Leave','__end']]:n.o;
+ if(talkNpc.tree===TALK_N&&k==='intro'){$('talkWho').textContent='Nico · the farm north of the Watering Hole';if(!save.metNico){save.metNico=true;sfx('discover');}}
+ if(talkNpc.tree===TALK_M&&k==='report2'&&!save.reported){save.reported=true;setTimeout(()=>toast('cy','Patrol complete',"The farmhouse road is on the rotation now. The savanna is yours to patrol.",7000),300);sfx('echo');}
+ const opts=n.end?[['Leave','__end']]:n.o.filter(o=>!o[2]||o[2]());
  opts.forEach(([label,next],i)=>{const b=document.createElement('button');const num=document.createElement('i');num.textContent=i+1;b.append(num,document.createTextNode(label));
   const go=()=>{if(next==='__end')endTalk();else showTalk(next);};b.onclick=go;talkChoices.push(go);box.appendChild(b);});
  box.firstChild&&box.firstChild.focus();}
@@ -1258,7 +1357,7 @@ function updateSky(){
  stars.material.opacity=1-smooth(-.15,.08,e);stars.position.set(P.x,0,P.z);sky.position.set(P.x,0,P.z);
  const night=1-day;for(const [m,k] of nightMats){if(k==='window')m.emissiveIntensity=night*1.8;else m.color.setRGB(.35+night*.65,.3+night*.55,.22+night*.38);}
  if(townBeacon)townBeacon.visible=(T%1.6)<.5;
- echoMat.emissiveIntensity=2+(1-day)*2;beamMat.opacity=.12+(1-day)*.25;
+ 
  if(nightG)nightG.gain.value=soundOn?(1-day)*.6:0;
  return day;
 }
@@ -1353,26 +1452,48 @@ function updateFlyers(dt){
  for(const v of vultures){v.p+=dt*v.s;const x=L.grave.x+Math.cos(v.p)*v.r,z=L.grave.z+Math.sin(v.p)*v.r;v.b.position.set(x,L.grave.h+v.h,z);v.b.rotation.set(0,-v.p,.35);v.b.scale.set(1,1+Math.sin(T*4+v.p)*.12,1);}
 }
 
-const lastReady=()=>LOGS.every(l=>l.last||save.logs.includes(l.id));
-function nearestEcho(){let best=null,bd=1e9;for(const l of LOGS){if(save.logs.includes(l.id)||(l.last&&!lastReady()))continue;const d=Math.hypot(l.x-P.x,l.z-P.z);if(d<bd){bd=d;best=l;}}return best?{l:best,d:bd}:null;}
+// a field note joins the journal the first time you reach its place; the two that move the patrol open straight away
+function gainNote(k,open){const l=LOGS.find(l=>l.at===k);if(!l||save.logs.includes(l.id))return;save.logs.push(l.id);updateStats();
+ if(open){sfx('echo');openLog(l);}else setTimeout(()=>toast('',`Field note · ${l.title}`,'Read it in the journal (J).',3200),k==='camp'?0:900);}
 const dirName=b=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((b%360)+360)%360/45)%8];
 const bearing=(dx,dz)=>Math.atan2(dx,-dz)*180/Math.PI;
 
+// The patrol: Malia's briefing, the Watering Hole, Nico's cart tracks, the farm, Nico, then back to Malia.
+// It is worked out from what you have done rather than a step counter, so you can wander off and pick it up anywhere.
+let trackSeen=0; // how far along the cart road you have walked (map only)
+const PATROL_LABEL={brief:'orders at camp',water:'the Watering Hole',tracks:'following the tracks',meet:'the farmhouse',report:'report to Malia',done:'complete'};
+function patrolStage(){if(save.reported)return 'done';if(!save.briefed)return save.metNico?'report':'brief';if(save.metNico)return 'report';
+ if(save.seen.includes('farm'))return 'meet';if(save.foundTracks)return 'tracks';return 'water';}
+function patrolTarget(){const st=patrolStage();return st==='brief'||st==='report'?MALIA:st==='water'?{x:L.water.x+6,z:L.water.z+WATER_R+1}:st==='meet'?NICO:null;}
 function updateGameplay(dt){
- for(const l of LOGS){const got=save.logs.includes(l.id)||(l.last&&!lastReady());l.obj.visible=!got;if(got)continue;if(Math.hypot(l.x-P.x,l.z-P.z)<2.4&&Math.abs(P.y-l.y)<3){save.logs.push(l.id);updateStats();sfx('echo');openLog(l);break;}}
+ // cart tracks: the north shore of the Watering Hole, or anywhere along the ruts
+ {const tn=trackNear(P.x,P.z);if(tn.d<10)trackSeen=Math.max(trackSeen,tn.t);}
+ if(!save.foundTracks&&!paused){const tn=trackNear(P.x,P.z);if(tn.d<3.5||save.seen.includes('water')&&Math.hypot(P.x-L.water.x,P.z-L.water.z)<WATER_R+10){save.foundTracks=true;
+  if(save.briefed&&tn.d<3.5&&!save.seen.includes('water')&&!save.seen.includes('farm'))toast('cy','Cart tracks','One axle, one ox, fresh this morning. They run north across the grass.',6000);}}
  // places
- let place='Open savanna';for(const k in L){const p=L[k];if(p.rect?inTown(P.x,P.z,6):Math.hypot(P.x-p.x,P.z-p.z)<(p.flat||WATER_R)+14){place=p.name;if(!save.seen.includes(k)){save.seen.push(k);if(k==='house')toast('warn',"Orion's house",'Your father lives here. You have not spoken in years.',5200);else if(k!=='camp'){toast('','Discovered',p.name,3800);sfx('discover');}}}}
+ let place='Open savanna';for(const k in L){const p=L[k];if(p.rect?inTown(P.x,P.z,6):Math.hypot(P.x-p.x,P.z-p.z)<(p.flat||WATER_R)+14){place=p.name;if(!save.seen.includes(k)&&!paused){save.seen.push(k);
+   if(k==='house')toast('warn',"Orion's house",'Your father lives here. You have not spoken in years.',5200);else if(k!=='camp'){toast('','Discovered',p.name,3800);sfx('discover');}
+   if(k==='farm'){gainNote(k,true);afterLog=()=>toast('cy',"Nico's Farmhouse",'Someone is working the crop rows behind the house. Go and say hello.',6000);}
+   else if(k==='water'&&save.briefed&&!save.metNico){gainNote(k,true);afterLog=()=>toast('cy','Cart tracks','One axle, one ox, fresh this morning. They run north across the grass.',6000);}
+   else gainNote(k,false);}}}
  if(place!==lastPlace){$('place').textContent=place;lastPlace=place;}
  // objective
- const ne=nearestEcho();
- let obj;if(!ne)obj='Summer 2124. Terra Imperia holds the coast, and the savanna is yours to patrol.';
- else if(ne.l.last)obj=`One place left: your father's house on the edge of Ad-Nostra, ${Math.round(ne.d)} m ${dirName(bearing(ne.l.x-P.x,ne.l.z-P.z))}.`;
- else obj=`${save.logs.length?'Recover the echoes around Ad-Nostra.':"Read Hawthorne's orders at the command post."} Nearest signal ${Math.round(ne.d)} m ${dirName(bearing(ne.l.x-P.x,ne.l.z-P.z))}.`;
+ const st=patrolStage(),tg=patrolTarget(),far=tg?` ${Math.round(Math.hypot(tg.x-P.x,tg.z-P.z))} m ${dirName(bearing(tg.x-P.x,tg.z-P.z))}.`:'';
+ let obj;
+ if(st==='brief')obj=`General de Toro has today's patrol roster. Find her by the command post.${far}`;
+ else if(st==='water')obj=`Scout the Watering Hole, where KESTREL-7 logged cart tracks this morning.${far}`;
+ else if(st==='tracks'){const tn=trackNear(P.x,P.z);
+  // no distance to the farm here: you follow the ruts. Off the track, it only tells you which way the track is.
+  if(tn.d<14)obj=`Follow the cart tracks north and see where they lead. ${tn.t<.55?'The grass is flattened ahead.':'You can smell woodsmoke.'}`;
+  else{let bx=0,bz=0,bd=1e9;for(const p of TRACK){const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<bd){bd=d;bx=p.x;bz=p.z;}}obj=`Follow the cart tracks north from the Watering Hole. The nearest stretch is ${Math.round(bd)} m ${dirName(bearing(bx-P.x,bz-P.z))}.`;}}
+ else if(st==='meet')obj=`Someone is working the crop rows behind the farmhouse. Go and say hello.${far}`;
+ else if(st==='report')obj=`${save.briefed?'Report back':'Tell General de Toro'} about Nico's farm. She's by the command post.${far}`;
+ else obj='Summer 2124. Terra Imperia holds the coast, the farmhouse road is on the rotation, and the savanna is yours to patrol.';
  $('obj').textContent=obj;
  // scan prompt
  scanTarget=findScanTarget();const pr=$('prompt');
  const tt=talkTarget();let ptxt='';
- if(tt)ptxt=`Talk to ${tt==='orion'?'Orion':'Malia'}`;
+ if(tt)ptxt=`Talk to ${tt==='orion'?'Orion':tt==='malia'?'Malia':save.metNico?'Nico':'the farmer'}`;
  else if(scanTarget){const k=scanTarget.m.userData.sp;ptxt=`Scan · ${save.species.includes(k)?'':'Unknown — '}${scanTarget.o.name}`;}
  if(ptxt){const key=(usingTouch?'tap':'E')+ptxt;if(pr.dataset.k!==key){pr.dataset.k=key;pr.innerHTML='';const kb=document.createElement('kbd');kb.textContent='E';pr.append(kb,document.createTextNode(usingTouch?ptxt+' — tap':ptxt));}pr.hidden=false;}else pr.hidden=true;
  const ta=$('tAct');if(ta.dataset.t!==(tt?'talk':'scan')){ta.dataset.t=tt?'talk':'scan';ta.classList.toggle('talk',!!tt);$('tActL').textContent=tt?'TALK':'SCAN';}
@@ -1389,8 +1510,7 @@ function drawCompass(){const w=920,h=72;cc.clearRect(0,0,w,h);const g=cc.createL
  for(let b=-180;b<=540;b+=15){const d=((b-head+540)%360)-180;if(Math.abs(d)>90)continue;const x=w/2+d*px;const card=b%90===0;
   cc.fillStyle=card?'#f3e9d6':'rgba(243,233,214,.45)';if(card){cc.font='600 24px "JetBrains Mono",monospace';cc.fillText(['N','E','S','W'][((b/90)%4+4)%4],x,34);}else{cc.fillRect(x-1,b%45===0?22:28,2,b%45===0?24:12);}}
  const mark=(dx,dz,col,s)=>{const d=((bearing(dx,dz)-head+540)%360)-180;if(Math.abs(d)>88)return;const x=w/2+d*px;cc.fillStyle=col;cc.beginPath();cc.moveTo(x,60-s);cc.lineTo(x+s*.7,60);cc.lineTo(x,60+s*.0);cc.lineTo(x-s*.7,60);cc.fill();};
- for(const l of LOGS)if(!save.logs.includes(l.id)&&!(l.last&&!lastReady()))mark(l.x-P.x,l.z-P.z,'#5fe3e8',Math.hypot(l.x-P.x,l.z-P.z)<150?12:8);
- if(save.logs.length===LOGS.length)mark(L.camp.x-P.x,L.camp.z-P.z,'#e0a24a',12);
+ {const tg=patrolTarget();if(tg)mark(tg.x-P.x,tg.z-P.z,'#5fe3e8',Math.hypot(tg.x-P.x,tg.z-P.z)<150?12:8);}
  cc.fillStyle='#e0a24a';cc.fillRect(w/2-1.5,4,3,12);}
 const mc=$('map').getContext('2d');const mapBg=document.createElement('canvas');mapBg.width=mapBg.height=360;
 {const g=mapBg.getContext('2d'),img=g.createImageData(360,360),S=360/(EDGE*2+20);for(let j=0;j<360;j++)for(let i=0;i<360;i++){const x=(i-180)/S,z=(j-180)/S,h=heightAt(x,z),k=(j*360+i)*4;
@@ -1400,7 +1520,10 @@ const mc=$('map').getContext('2d');const mapBg=document.createElement('canvas');
 function drawMap(){const S=360/(EDGE*2+20),tx=x=>180+x*S;mc.drawImage(mapBg,0,0);
  mc.font='600 15px "JetBrains Mono",monospace';mc.textAlign='center';
  for(const k in L){if(!save.seen.includes(k))continue;const p=L[k];mc.fillStyle='#120c08';mc.fillRect(tx(p.x)-5,tx(p.z)-5,10,10);mc.fillStyle='#e0a24a';mc.fillRect(tx(p.x)-3.5,tx(p.z)-3.5,7,7);}
- for(const l of LOGS){if(save.logs.includes(l.id))continue;const d=Math.hypot(l.x-P.x,l.z-P.z);if(d>110&&!save.seen.includes(l.at))continue;mc.fillStyle='#5fe3e8';mc.beginPath();mc.arc(tx(l.x),tx(l.z),5+Math.sin(T*4)*1.5,0,7);mc.fill();}
+ // the cart road, once you have found it (only the stretch you have walked until you reach the farm)
+ if(save.foundTracks){const upto=save.seen.includes('farm')?1:trackSeen;mc.strokeStyle='rgba(94,68,41,.95)';mc.lineWidth=3;mc.setLineDash([5,4]);mc.beginPath();
+  TRACK.forEach((p,i)=>{if(i/(TRACK.length-1)>upto+.04)return;i?mc.lineTo(tx(p.x),tx(p.z)):mc.moveTo(tx(p.x),tx(p.z));});mc.stroke();mc.setLineDash([]);}
+ {const tg=patrolTarget();if(tg){mc.fillStyle='#5fe3e8';mc.beginPath();mc.arc(tx(tg.x),tx(tg.z),5+Math.sin(T*4)*1.5,0,7);mc.fill();}}
  {const cx=tx(P.x),cy=tx(P.z),ca=Math.atan2(-Math.sin(camYaw),-Math.cos(camYaw));const gr=mc.createRadialGradient(cx,cy,0,cx,cy,60);gr.addColorStop(0,'rgba(95,227,232,.35)');gr.addColorStop(1,'rgba(95,227,232,0)');
   mc.fillStyle=gr;mc.beginPath();mc.moveTo(cx,cy);mc.arc(cx,cy,60,Math.PI/2-ca-.5,Math.PI/2-ca+.5);mc.closePath();mc.fill();}
  const x=tx(P.x),y=tx(P.z),a=P.yaw;mc.save();mc.translate(x,y);mc.rotate(-a+Math.PI);mc.fillStyle='#f3e9d6';mc.strokeStyle='#120c08';mc.lineWidth=2;mc.beginPath();mc.moveTo(0,-11);mc.lineTo(7,8);mc.lineTo(0,4);mc.lineTo(-7,8);mc.closePath();mc.stroke();mc.fill();mc.restore();
@@ -1462,10 +1585,10 @@ function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen(
 $('bFull').hidden=!fsOK;$('bFull').onclick=toggleFull;
 startBtn.onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();$('title').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');started=true;$('touch').hidden=!usingTouch;paused=false;camPitch=.28;camDist=7;camYaw=P.yaw+Math.PI;updateStats();
  if(usingTouch&&fsOK&&!document.fullscreenElement)toggleFull();
- if(!save.logs.length)setTimeout(()=>toast('cy','Summer 2124 · outside Ad-Nostra',"General Mascar. Hawthorne's orders are waiting at the command post.",5600),600);};
+ if(!save.briefed&&!save.metNico)setTimeout(()=>toast('cy','Summer 2124 · outside Ad-Nostra',"General Mascar. General de Toro has your patrol orders at the command post.",5600),600);};
 /* ================= pause menu, save & load ================= */
 let menu=null,slotsMode='save',slotsFrom='pause',lastSavedAt=null;
-// "unsaved" = echoes, species, places or conversations changed since the last save or load
+// "unsaved" = notes, species, places, conversations or the patrol changed since the last save or load
 const progressKey=()=>JSON.stringify([save.logs,save.species,save.seen,SAVE_FLAGS.map(k=>!!save[k])]);
 let savedKey=progressKey();const unsaved=()=>started&&progressKey()!==savedKey;
 const pad2=n=>String(n).padStart(2,'0');
@@ -1474,7 +1597,8 @@ function applySnapshot(s){
  save.logs=[...(s.logs||[])];save.species=[...(s.species||[])];save.seen=[...(s.seen||[])];for(const k of SAVE_FLAGS)save[k]=!!s[k];
  if(s.p){P.x=s.p.x;P.z=s.p.z;}else{P.x=SPAWN.x;P.z=SPAWN.z;}P.yaw=s.yaw!=null?s.yaw:Math.PI;
  P.y=groundAt(P.x,P.z);P.vy=0;P.spd=0;P.push.x=P.push.z=0;P.ground=true;gameTime=s.t!=null?s.t:16+40/60;
- endingShown=save.logs.length===LOGS.length;lastPlace='';talkCam=null;camYaw=P.yaw+Math.PI;camPitch=.28;camDist=7;
+ for(const k of save.seen){const l=LOGS.find(l=>l.at===k);if(l&&!save.logs.includes(l.id))save.logs.push(l.id);} // saves from before field notes
+ trackSeen=save.seen.includes('farm')?1:0;afterLog=null;lastPlace='';talkCam=null;camYaw=P.yaw+Math.PI;camPitch=.28;camDist=7;
  hero.position.set(P.x,P.y,P.z);camera.position.set(P.x+Math.sin(camYaw)*7,P.y+3.5,P.z+Math.cos(camYaw)*7);envT=0;
  updateStats();savedKey=progressKey();}
 function releaseInput(){for(const k in keys)keys[k]=false;if(joy.id!==null)endJoy();looks.clear();pinch0=null;dragging=false;}
@@ -1482,7 +1606,7 @@ function openPause(){if(!started||menu||paused)return;paused=true;menu='pause';r
  $('prompt').hidden=true;renderPause();$('pause').hidden=false;$('mResume').focus({preventScroll:true});}
 function renderPause(){const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
  $('pStat').innerHTML='';const add=(lab,val)=>{const d=document.createElement('div');d.append(lab+' ');const b=document.createElement('b');b.textContent=val;d.append(b);$('pStat').append(d);};
- add('Location',lastPlace||'Terra Imperia Encampment');add('Echoes',`${save.logs.length}/${LOGS.length}`);add('Species',`${save.species.length}/${Object.keys(SPECIES).length}`);add('Time',clockStr(gameTime));
+ add('Location',lastPlace||'Terra Imperia Encampment');add('Patrol',PATROL_LABEL[patrolStage()]);add('Notes',`${save.logs.length}/${LOGS.length}`);add('Species',`${save.species.length}/${Object.keys(SPECIES).length}`);add('Time',clockStr(gameTime));
  $('mLoad').disabled=!SLOT_KEYS.some((k,i)=>readSlot(i));
  $('mSaveL').textContent=unsaved()?'unsaved progress':lastSavedAt?`saved ${hm(lastSavedAt)}`:'3 slots';
  const q=$('mQuit');q.classList.remove('confirm');delete q.dataset.c;q.firstElementChild.textContent='Quit to title';$('mQuitL').textContent=unsaved()?'unsaved progress will be lost':'';
@@ -1494,7 +1618,7 @@ function openSlots(mode,from){slotsMode=mode;slotsFrom=from;menu='slots';$('paus
  $('sMeta').textContent=mode==='save'?'Save game':'Load game';$('sTitle').textContent=mode==='save'?'Choose a slot':'Choose a save';
  $('sNote').textContent=mode==='save'?'The game never saves on its own. Pick a slot to keep your progress.':'Loading replaces your current game. Anything you haven\'t saved will be lost.';
  renderSlots();$('slots').hidden=false;const f=$('sList').querySelector('button:not([disabled])');f&&f.focus({preventScroll:true});}
-function slotText(s){return s?`${s.place||'The savanna'} · ${s.logs.length}/${LOGS.length} echoes · ${(s.species||[]).length}/${Object.keys(SPECIES).length} species · ${clockStr(s.t)} in game`:'Empty';}
+function slotText(s){return s?`${s.place||'The savanna'} · ${s.logs.length}/${LOGS.length} notes · ${(s.species||[]).length}/${Object.keys(SPECIES).length} species · ${clockStr(s.t)} in game`:'Empty';}
 function savedWhen(s){if(!s||!s.savedAt)return s?'earlier':'';const d=new Date(s.savedAt),now=new Date();
  return d.toDateString()===now.toDateString()?'today '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'numeric',month:'short'})+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
 function renderSlots(){const box=$('sList');box.innerHTML='';
@@ -1531,8 +1655,8 @@ addEventListener('beforeunload',e=>{if(unsaved()){e.preventDefault();e.returnVal
    Over http(s) the .glb files are fetched directly. If that fails, or the page was opened straight from a folder
    (file://, where browsers block fetch), the same models come from models.js through a plain <script> tag. */
 const loader=new GLTFLoader();
-const MODEL_FILES={croxian:'models/croxian_unhelmeted.glb',orion:'models/orion.glb',malia:'models/malia.glb',hfos:'models/hfos_soldier.glb'};
-const MODEL_SIZE={croxian:.72,orion:1.03,malia:.65,hfos:.42};
+const MODEL_FILES={croxian:'models/croxian_unhelmeted.glb',orion:'models/orion.glb',malia:'models/malia.glb',hfos:'models/hfos_soldier.glb',nico:'models/nico.glb'};
+const MODEL_SIZE={croxian:.72,orion:1.03,malia:.65,hfos:.42,nico:3.51};
 let embedded=null;
 function loadEmbedded(){if(!embedded)embedded=new Promise((res,rej)=>{if(window.CROXIAN_MODELS)return res(window.CROXIAN_MODELS);
  const sc=document.createElement('script');sc.src='models.js';sc.async=true;sc.onload=()=>window.CROXIAN_MODELS?res(window.CROXIAN_MODELS):rej(new Error('models.js is empty'));
@@ -1545,7 +1669,7 @@ async function fetchGLB(key,onProg){const r=await fetch(MODEL_FILES[key]);if(!r.
 async function modelBuffer(key,onProg){
  if(/^https?:$/.test(location.protocol)){try{return await fetchGLB(key,onProg);}catch(e){console.info(`[croxian] ${key}: fetch failed (${e.message}), using models.js`);}}
  const m=await loadEmbedded();if(!m[key])throw new Error('models.js has no '+key);return b64ToBuf(m[key]);}
-const prog={};let pending=4;
+const prog={};let pending=Object.keys(MODEL_FILES).length;
 function showProg(){let a=0,t=0;for(const k in MODEL_SIZE){a+=(prog[k]||0)*MODEL_SIZE[k];t+=MODEL_SIZE[k];}const p=a/t;$('loadbar').firstElementChild.style.width=(8+p*92).toFixed(1)+'%';if(pending)$('load').textContent=`Loading the cast… ${Math.round(p*100)}%`;}
 function loadModel(key,onLoad,onErr){prog[key]=0;showProg();
  modelBuffer(key,p=>{prog[key]=p;showProg();}).then(buf=>new Promise((res,rej)=>loader.parse(buf,'',res,rej))).then(g=>{onLoad(g);})
@@ -1596,10 +1720,18 @@ loadModel('malia',gltf=>{const m=bakeModel(gltf.scene,['body','head','leftArm','
  if(MALIA.rig.rightArm)MALIA.rig.rightArm.rotation.x=-.7;
  anim.push((t,dt)=>{const d=Math.hypot(P.x-MALIA.x,P.z-MALIA.z);if(d<9)MALIA.yaw+=angDiff(MALIA.yaw,Math.atan2(P.x-MALIA.x,P.z-MALIA.z))*Math.min(1,dt*2);else MALIA.yaw+=angDiff(MALIA.yaw,CAMP_GATE)*Math.min(1,dt*.8);
   w.rotation.y=MALIA.yaw;const r=MALIA.rig;if(r.body)r.body.position.y=r.body0+Math.sin(t*1.6)*.012;if(r.leftArm)r.leftArm.rotation.x=Math.sin(t*1.6)*.03;if(r.cape)r.cape.rotation.x=-.06+Math.sin(t*2.1)*.04;});});
+// Nico (Nostravector's own model: a static mesh, so she turns and breathes as a whole), standing in her crop rows
+loadModel('nico',gltf=>{const m=bakeModel(gltf.scene);const b0=new THREE.Box3().setFromObject(m),s=1.72/(b0.max.y-b0.min.y);
+ const w=new THREE.Group();w.add(m);m.position.y=-b0.min.y;w.scale.setScalar(s);w.position.set(NICO.x,heightAt(NICO.x,NICO.z),NICO.z);w.rotation.y=NICO.yaw;scene.add(w);NICO.obj=w;
+ anim.push((t,dt)=>{const d=Math.hypot(P.x-NICO.x,P.z-NICO.z),near=d<10;
+  // looks over the rows when alone, turns to face you as you come close
+  NICO.yaw+=angDiff(NICO.yaw,near?Math.atan2(P.x-NICO.x,P.z-NICO.z):Math.PI/2+Math.sin(t*.23)*.5)*Math.min(1,dt*(near?2.2:.6));w.rotation.y=NICO.yaw;
+  m.scale.y=1+Math.sin(t*1.7)*.006;m.rotation.z=Math.sin(t*.9)*.012;});},
+ ()=>nicoFallback());
 // Federation Guard on Ad-Nostra's gate
 loadModel('hfos',gltf=>{const m=bakeModel(gltf.scene);const b0=new THREE.Box3().setFromObject(m),s=1.85/(b0.max.y-b0.min.y);
  for(const [x,z] of SENTRY_SPOTS){const c=m.clone(true);const w=new THREE.Group();w.add(c);c.position.y=-b0.min.y;w.scale.setScalar(s);w.position.set(x,TOWN_H,z);w.rotation.y=Math.PI/2;scene.add(w);}});
-window.__dbg={P,get T(){return T},setTime:v=>{gameTime=v;envT=0;},get orion(){return orionLoaded},get malia(){return !!MALIA.obj},get hero(){return modelReady},renderer,scene,camera,get gfx(){return gfx},get res(){return resScale}};
+window.__dbg={P,get T(){return T},setTime:v=>{gameTime=v;envT=0;},get orion(){return orionLoaded},get malia(){return !!MALIA.obj},MALIA,NICO,L,TRACK,save,patrol:()=>patrolStage(),get hero(){return modelReady},renderer,scene,camera,get gfx(){return gfx},get res(){return resScale}};
 frame();
 </script>
 <script>
