@@ -1,6 +1,6 @@
 # Croxian · a Nostravector prequel
 
-A third-person exploration game set outside **Ad-Nostra**, East Africa, in the summer of **2124 AD**, the summer before *Nostravector*. You play **General Croxian Mascar** of Terra Imperia, whose garrison is camped outside the harbour town for the season.
+A third-person exploration game set outside **Ad-Nostra**, East Africa, in the summer of **2124 AD**, the summer before *Nostravector*. You play **General Croxian Mascar** of Terra Imperia command, Human Federation of Sol, whose garrison is camped outside the harbour town for the season.
 
 Play it in the browser: double-click `index.html`, or serve the folder with any web server (it works on GitHub Pages too). It needs an internet connection the first time to fetch three.js.
 
@@ -57,7 +57,8 @@ The world look: a sky shader with drifting clouds, a sun disc and moon. The sky 
 
 ## The cast
 
-- **Croxian Mascar**: you. General of Terra Imperia under Thomas Hawthorne. Born in Kaliningrad in 2094, raised in England.
+- **Croxian Mascar**: you. General of Terra Imperia command, Human Federation of Sol. When he introduces himself, he says exactly that. Born in Kaliningrad in 2094, raised in England.
+- **The Federation in 2124**: President **Darius Ancin** is head of state. **Thomas Hawthorne** is Head of Government, working under him, and Croxian's orders come from Hawthorne.
 - **Orion Mascar**: his father. Born 2069, veteran of the Third World War (2080–2095), where he trained a 16-year-old Thomas Hawthorne. Lives on the edge of Ad-Nostra. He and Croxian haven't spoken in years.
 - **Talina Mascar** (born Talina Alvarez): his mother. British-Spanish. She took Orion's eye in Dover in 2090.
 - **Malia de Toro**: General of Terra Imperia, born in Spain in 2096. A fellow general (not yet anything more), and the one who writes the patrol rosters.
